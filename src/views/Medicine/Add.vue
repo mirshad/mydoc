@@ -19,7 +19,7 @@
             </div>
             <button type="submit" class="btn btn-primary" value="Add">Add</button>
             <router-link
-              class="btn btn-warning btn-xs"
+              class="btn btn-secondary btn-xs"
               :to="{ name: 'md-list' }"
               >Back</router-link>
           </form>

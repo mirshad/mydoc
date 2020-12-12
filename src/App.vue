@@ -1,41 +1,73 @@
 <template>
-  <div id="app">
-    <div id="nav">
-      <router-link v-if="!isloggedIn" to="/member">Home</router-link> |
-      <router-link to="/about">About</router-link>
-    </div>
-    <router-view/>
-  </div>
+  <v-app>
+    <v-app-bar
+      app
+      color="primary"
+      dark
+    >
+      <div class="d-flex align-center">
+        <router-link  :to="{name: 'member'}">
+        <v-img
+          alt="Vuetify Logo"
+          class="shrink mr-2"
+          contain
+          src="https://cdn.vuetifyjs.com/images/logos/vuetify-logo-dark.png"
+          transition="scale-transition"
+          width="40"
+        />
+        </router-link>
+        <span
+          alt="MyDoc"
+          class="shrink mt-1 hidden-sm-and-down"
+          
+          width="100"
+        >My Doc</span>
+      </div>
+
+      <v-spacer></v-spacer>
+      <v-btn
+      @click="logout"
+      icon
+      >
+        <v-icon
+        
+        white
+        icon>
+
+                mdi-export
+        </v-icon>
+      </v-btn>
+     
+    </v-app-bar>
+
+    <v-main>
+      <v-container>
+      <router-view/>
+    </v-container>
+      
+    </v-main>
+  </v-app>
 </template>
+
 <script>
+
 export default {
+  name: 'App',
   computed: {
     isloggedIn: function() {
       return window.localStorage.getItem("clientId") === null 
       
     }
-  }
-}
+  },
+  methods: {
+    logout: function() {
+       window.localStorage.removeItem("clientId");
+        window.localStorage.removeItem("token");
+        this.$router.push('/');
+    }
+  },
+  data: () => ({
+    //
+  }),
+};
 </script>
-<style>
-#app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-align: center;
-  color: #2c3e50;
-}
-
-#nav {
-  padding: 30px;
-}
-
-#nav a {
-  font-weight: bold;
-  color: #2c3e50;
-}
-
-#nav a.router-link-exact-active {
-  color: #42b983;
-}
-</style>

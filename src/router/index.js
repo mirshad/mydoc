@@ -13,7 +13,7 @@ Vue.use(VueRouter)
 const routes= [
   { path: "/", component: Home },
   { path: "/about", component: About },
-  { path: "/member/", component: Member, },
+  { path: "/member/", component: Member, name: 'member' },
   { path: "/member/medicines/", component: MedicineList, name: "md-list" },
   { path: "/member/medicines/:mid/view", component: MedicineView, name: "md-view" },
   { path: "/member/medicines/add", component: MedicineAdd, name: "md-add" },

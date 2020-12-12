@@ -1,18 +1,22 @@
 <template>
-  <section>
-  <h2>{{ medicine.name }}</h2>
-  
-  <div><b>Manufacturer: </b>{{ medicine.manufacturer }}</div>
-  
-  <div><b>Is Available:</b>{{ medicine.isAvailable }}</div>
-  
-  <div><b>Potency:</b>{{ medicine.potency  }}</div>
-  
-  <div><b>usedFor:</b>{{ medicine.usedFor  }}</div>
-  <br/>
-  <span class="glyphicon glyphicon-arrow-left" aria-hidden="true"></span>
+  <v-container>
+    
   <router-link :to="{path: '/member/medicines'}">Back to medicine list</router-link>
-</section>
+  <v-card>
+    <v-card-title>{{ medicine.name }}</v-card-title>
+  <v-card-subtitle>Manufacturer:{{ medicine.manufacturer }}</v-card-subtitle>
+  <v-card-text> <strong>Is Available:</strong><v-icon 
+                :color="medicine.is_available == 'Y'? 'green': 'red'"
+                white
+                icon
+                >
+                {{medicine.is_available == 'Y' ? 'mdi-checkbox-marked-circle' : 'mdi-cancel'}}
+                </v-icon></v-card-text>
+                <v-card-text><strong>Potency:</strong>{{ medicine.potency  }}</v-card-text>
+                <v-card-text><strong>used For:</strong>{{ medicine.used_for  }}</v-card-text>
+  </v-card>
+  
+</v-container>
 </template>
 
 <script>

@@ -1,6 +1,6 @@
 <template>
   <section>
-        <h3>Welcome <button v-on:click="logout">Logout</button></h3>
+        <h3>Welcome </h3>
         
         <router-link class="btn btn-warning btn-xs" :to="{path: '/member/medicines/'}">Medicines</router-link>
     </section>

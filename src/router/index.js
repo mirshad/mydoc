@@ -12,6 +12,7 @@ import PatientList from '../views/Patient/List.vue'
 import PatientView from '../views/Patient/View.vue'
 import PatientAdd from '../views/Patient/Add'
 import PatientEdit from '../views/Patient/Edit'
+import NotFoundPage from  '../views/NotFoundPage.vue'
 
 Vue.use(VueRouter)
 
@@ -35,6 +36,10 @@ const routes= [
     component: PatientEdit,
     name: "pt-edit",
   },
+  {
+    path: "*",
+    component: NotFoundPage
+  }
 ]
 
 const router = new VueRouter({

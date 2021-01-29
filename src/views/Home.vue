@@ -51,6 +51,10 @@ export default {
       progressBar: false
     };
   },
+  mounted() {
+    if(window.localStorage.getItem("clientId") != null)
+      this.$router.replace({ name: "member" });
+  },
   methods: {
     loginUser: function () {
       this.progressBar = true;
@@ -79,7 +83,8 @@ export default {
                     response.data.access_token
                   );
                   //this.progressBar = false;
-                  router.push("/member");
+                  self.$emit("loggedIn", true);
+                  self.$router.replace({ name: "member" });
                 }
               })
               .catch(function (error) {

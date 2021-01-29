@@ -25,7 +25,7 @@
       </div>
 
       <v-spacer></v-spacer>
-      <v-btn
+      <v-btn v-if="loggedIn"
       @click="logout"
       icon
       >
@@ -42,7 +42,7 @@
 
     <v-main>
       <v-container>
-      <router-view/>
+      <router-view @loggedIn=setAuthenticated />
     </v-container>
       
     </v-main>
@@ -55,7 +55,7 @@ export default {
   name: 'App',
   computed: {
     isloggedIn: function() {
-      return window.localStorage.getItem("clientId") === null 
+      return window.localStorage.getItem("clientId") != null;
       
     }
   },
@@ -63,11 +63,21 @@ export default {
     logout: function() {
        window.localStorage.removeItem("clientId");
         window.localStorage.removeItem("token");
+        this.loggedIn = false;
         this.$router.push('/');
+    },
+    setAuthenticated(status) {
+      this.loggedIn = status;
+    }
+  },
+  mounted() {
+    this.loggedIn = window.localStorage.getItem("clientId") != null ? true : false;
+    if(!this.loggedIn) {
+      this.$router.replace({ name: "login" });
     }
   },
   data: () => ({
-    //
+    loggedIn: false
   }),
 };
 </script>

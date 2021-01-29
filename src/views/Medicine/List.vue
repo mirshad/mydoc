@@ -36,13 +36,13 @@
               </v-list-item-content>
 
               <v-list-item-action>
-                <v-chip :class="`${item.is_available == 'Y' ? 'green' : 'red' } white--text`">
+                <v-chip :class="`${item.is_in_stock ? 'green' : 'red' } white--text`">
                 <v-icon
                   
                   white
                   icon>
                   {{
-                    item.is_available == "Y"
+                    item.is_in_stock
                       ? "mdi-checkbox-marked-circle"
                       : "mdi-cancel"
                   }}

@@ -6,11 +6,11 @@
     <v-card-title>{{ medicine.name }}</v-card-title>
   <v-card-subtitle>Manufacturer:{{ medicine.manufacturer }}</v-card-subtitle>
   <v-card-text> <strong>In Stock:</strong><v-icon 
-                :color="medicine.is_available == 'Y'? 'green': 'red'"
+                :color="medicine.is_in_stock ? 'green': 'red'"
                 white
                 icon
                 >
-                {{medicine.is_available == 'Y' ? 'mdi-checkbox-marked-circle' : 'mdi-cancel'}}
+                {{medicine.is_in_stock ? 'mdi-checkbox-marked-circle' : 'mdi-cancel'}}
                 </v-icon></v-card-text>
                 <v-card-text><strong>Potency:</strong>{{ medicine.potency  }}</v-card-text>
                 <v-card-text><strong>used For:</strong>{{ medicine.used_for  }}</v-card-text>

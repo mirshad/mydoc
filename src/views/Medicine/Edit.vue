@@ -41,9 +41,8 @@
       ></v-text-field>
       
       <v-switch
-        v-model="isAvailable"
+        v-model="medicine.is_in_stock"
         inset
-        @change="setStatus($event)"
         :label="`In Stock`"
       ></v-switch>
       
@@ -78,6 +77,7 @@ export default {
         bottleCode: "",
         manufacturer: "",
         is_available: "",
+        is_in_stock: true,
         used_for: null,
         otherInfo: null,
         potency: 30,

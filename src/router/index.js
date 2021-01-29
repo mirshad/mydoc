@@ -8,10 +8,15 @@ import MedicineView from '../views/Medicine/View.vue'
 import MedicineAdd from '../views/Medicine/Add'
 import MedicineEdit from '../views/Medicine/Edit'
 
+import PatientList from '../views/Patient/List.vue'
+import PatientView from '../views/Patient/View.vue'
+import PatientAdd from '../views/Patient/Add'
+import PatientEdit from '../views/Patient/Edit'
+
 Vue.use(VueRouter)
 
 const routes= [
-  { path: "/", component: Home },
+  { path: "/", component: Home, name: 'login' },
   { path: "/about", component: About },
   { path: "/member/", component: Member, name: 'member' },
   { path: "/member/medicines/", component: MedicineList, name: "md-list" },
@@ -22,11 +27,14 @@ const routes= [
     component: MedicineEdit,
     name: "md-edit",
   },
-  /*{
-    path: "/medicines/:mid/delete",
-    component: invoiceDelete,
-    name: "md-delete",
-  },*/
+  { path: "/member/patient/", component: PatientList, name: "pt-list" },
+  { path: "/member/patient/:pid/view", component: PatientView, name: "pt-view" },
+  { path: "/member/patient/add", component: PatientAdd, name: "pt-add" },
+  {
+    path: "/member/patient/:pid/edit",
+    component: PatientEdit,
+    name: "pt-edit",
+  },
 ]
 
 const router = new VueRouter({

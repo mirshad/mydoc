@@ -19,6 +19,7 @@
       ></v-text-field>
 
       <v-btn
+      depressed
       color="success"
       class="mr-4"
       @click="loginUser"
@@ -28,6 +29,8 @@
      v-show="progressBar"
       indeterminate
       color="red"
+      top
+      center
     ></v-progress-circular>
   </v-container>
 </template>
@@ -52,6 +55,7 @@ export default {
     loginUser: function () {
       this.progressBar = true;
       var login = this.login;
+      var self = this;
       axios
         .post("https://api.thewebappdev.com/Login", {
           UserName: login.name,
@@ -85,6 +89,8 @@ export default {
           }
         })
         .catch(function (error, ) {
+          
+          self.progressBar = false;
           alert(error.response.data); 
           console.log(error);
         });

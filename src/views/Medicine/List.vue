@@ -1,12 +1,14 @@
 <template>
   <v-container>
+    
+    <h2>Medicine List</h2>
     <div class="filters row">
-      <div class="form-group col-sm-3">
-        <label for="search-element">Medicine name</label>
+      <div class="form-group col-sm-12">
         <input
           v-model="searchKey"
           class="form-control"
           id="search-element"
+          placeholder="Search by Medicine Name"
           requred
         />
       </div>
@@ -77,13 +79,13 @@
       <v-fab-transition>
         <v-btn
           v-show="!hidden"
-          color="pink"
-          dark
+          color="red"
           absolute
           top
           right
+          elevation="2"
           fab
-          :to="{ name: 'md-add' }"
+          @click="add"
         >
           <v-icon>mdi-plus</v-icon>
         </v-btn>
@@ -113,6 +115,9 @@ export default {
     },
   },
   methods: {
+    add: function() {
+       router.push({ name: "md-add"});
+    },
     initialize: function () {
       var self = this;
       axios

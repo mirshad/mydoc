@@ -5,7 +5,7 @@
   <v-card>
     <v-card-title>{{ medicine.name }}</v-card-title>
   <v-card-subtitle>Manufacturer:{{ medicine.manufacturer }}</v-card-subtitle>
-  <v-card-text> <strong>Is Available:</strong><v-icon 
+  <v-card-text> <strong>In Stock:</strong><v-icon 
                 :color="medicine.is_available == 'Y'? 'green': 'red'"
                 white
                 icon

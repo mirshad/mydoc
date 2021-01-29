@@ -1,9 +1,9 @@
 <template>
   <v-container>
     <router-link :to="{ path: '/member/medicines' }"
-      >Back to medicine list</router-link
-    >
-    <v-title>Edit</v-title>
+      >Back to Medicines list</router-link >
+   
+    <h2>Edit</h2>
      <v-form > 
       <v-text-field
         v-model="medicine.name"
@@ -44,10 +44,11 @@
         v-model="isAvailable"
         inset
         @change="setStatus($event)"
-        :label="`Is Available`"
+        :label="`In Stock`"
       ></v-switch>
       
       <v-btn
+      depressed
       color="success"
       class="mr-4"
       @click="UpdateMedicine"
@@ -121,6 +122,9 @@ export default {
         })
         .catch(function (error) {
           // handle error
+          if (error.response && error.response.status === 401) {
+            router.push({ name: "login" });
+          }
           console.log(error);
           return null;
         })

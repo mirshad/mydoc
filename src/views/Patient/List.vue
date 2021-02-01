@@ -48,7 +48,7 @@
                   white
                   icon
                   @click="deleteItem(item.id)"
-                  ><v-icon color="red" medium>mdi-minus</v-icon
+                  ><v-icon color="red" medium>mdi-delete</v-icon
                 ></v-btn>
               </v-list-item-action>
             </template>

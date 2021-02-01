@@ -12,3 +12,15 @@ new Vue({
   vuetify,
   render: h => h(App)
 }).$mount('#app')
+
+axios.interceptors.response.use((response) => {
+  console.log('the response status is:', response.status);
+  return response;
+}, (error) => {
+  if (error.response.status === 401) {
+    console.log('the error response status is:', error.response.status);
+    window.localStorage.removeItem("clientId");
+    window.localStorage.removeItem("token");
+    this.$router.replace({ name: "login" });
+  }
+});

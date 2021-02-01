@@ -1,123 +1,141 @@
 <template>
   <v-container>
-    
-  <router-link :to="{path: '/member/patient'}">Back to Patients list</router-link>
-  <v-card>
-    <v-card-title>{{ patient.name }}</v-card-title>
-    <v-card-text><strong> Address: </strong>{{ patient.address }}</v-card-text>
-    <v-card-text><strong>Contact Number: </strong>{{ patient.contact_number  }}</v-card-text>
-    <v-card-text><strong>Age: </strong>{{ patient.age  }}</v-card-text>
-    <v-card-text><strong>Gender: </strong>{{ patient.gender  }}</v-card-text>
-  </v-card>
-  <v-card>
-    <v-card-title>Patient History</v-card-title>
-    <v-dialog
-          v-model="dialog"
-          max-width="500px"
-        >
-          <template v-slot:activator="{ on, attrs }">
-            <v-btn
-              color="primary"
-              dark
-              class="mb-2"
-              v-bind="attrs"
-              v-on="on"
-            >
-              Add Visit
-            </v-btn>
-          </template>
-          <v-card>
-            <v-card-title>
-              <span class="headline">Add Visit</span>
-            </v-card-title>
-
-            <v-card-text>
-              <v-container>
-                <v-row>
-                  <v-form ref="form">
-                   <v-menu
-        ref="menu"
-        v-model="menu"
-        :close-on-content-click="false"
-        :nudge-right="40"
-        :return-value.sync="date"
-        lazy
-        transition="scale-transition"
-        offset-y
-        full-width
-        min-width="290px"
+    <router-link :to="{ path: '/member/patient' }"
+      >Back to Patients list</router-link
+    >
+    <v-card>
+      <v-card-title>{{ patient.name }}</v-card-title>
+      <v-card-text
+        ><strong> Address: </strong>{{ patient.address }}</v-card-text
       >
-        <template v-slot:activator="{ on }">
-          <v-text-field
-            v-model="newVisit.date_of_visit"
-            label="Enter Visit Date"
-            readonly
-            v-on="on"
-          ></v-text-field>
+      <v-card-text
+        ><strong>Contact Number: </strong
+        >{{ patient.contact_number }}</v-card-text
+      >
+      <v-card-text><strong>Age: </strong>{{ patient.age }}</v-card-text>
+      <v-card-text><strong>Gender: </strong>{{ patient.gender }}</v-card-text>
+    </v-card>
+    <v-card>
+      <v-card-title>Patient History</v-card-title>
+      <v-dialog v-model="dialog" max-width="500px">
+        <template v-slot:activator="{ on, attrs }">
+          <v-btn color="primary" dark class="mb-2" v-bind="attrs" v-on="on" @click="editedIndex = -1">
+            Add Visit
+          </v-btn>
         </template>
-        <v-date-picker v-model="newVisit.date_of_visit" no-title scrollable>
-          <v-spacer></v-spacer>
-          <v-btn flat color="primary" @click="menu = false">Cancel</v-btn>
-          <v-btn flat color="primary" @click="$refs.menu.save(date)">OK</v-btn>
-        </v-date-picker>
-      </v-menu>
-                  
-                  <v-text-field
-                    v-model="newVisit.ailment_details"
-                    filled
-                    color="deep-purple"
-                    :rules="textRules"
-                    label="Ailment: "
-                  ></v-text-field>
-                  <v-text-field
-                    v-model="newVisit.patient_response"
-                    filled
-                    color="deep-purple"
-                    label="Response: "
-                  ></v-text-field>
-                  
-            </v-form>
-                </v-row>
-              </v-container>
-            </v-card-text>
-            <v-card-actions>
-              <v-spacer></v-spacer>
-              <v-btn
-                color="blue darken-1"
-                text
-                @click="close"
-              >
-                Cancel
-              </v-btn>
-              <v-btn
-                color="blue darken-1"
-                text
-                @click="save"
-              >
-                Save
-              </v-btn>
-            </v-card-actions>
-          </v-card>
-        </v-dialog>
-     <v-data-table
-    dense
-    :headers="headers"
-    :items="patient.patientHistory"
-    item-key="name"
-    class="elevation-1"
-  ></v-data-table>
-  </v-card>
-</v-container>
+        <v-card>
+          <v-card-title>
+            <span class="headline">{{editedIndex >=0 ? "" : "Add Visit"}}</span>
+          </v-card-title>
+
+          <v-card-text>
+            <v-container>
+              <v-row>
+                <v-form ref="form" max-width="500px">
+                  <v-container>
+                    <v-row>
+                      <v-col cols="12" md="12">
+                        <v-menu
+                          ref="menu"
+                          v-model="menu"
+                          :close-on-content-click="false"
+                          :nudge-right="40"
+                          :return-value.sync="date"
+                          lazy
+                          transition="scale-transition"
+                          offset-y
+                          full-width
+                          min-width="290px"
+                        >
+                          <template v-slot:activator="{ on }">
+                            <v-text-field
+                              v-model="newVisit.date_of_visit"
+                              label="Enter Visit Date"
+                              readonly
+                              v-on="on"
+                            ></v-text-field>
+                          </template>
+                          <v-date-picker
+                            v-model="newVisit.date_of_visit"
+                            no-title
+                            scrollable
+                          >
+                            <v-spacer></v-spacer>
+                            <v-btn flat color="primary" @click="menu = false"
+                              >Cancel</v-btn
+                            >
+                            <v-btn
+                              flat
+                              color="primary"
+                              @click="$refs.menu.save(date)"
+                              >OK</v-btn
+                            >
+                          </v-date-picker>
+                        </v-menu>
+                      </v-col>
+                      <v-col cols="12" md="12">
+                        <v-textarea
+                          v-model="newVisit.ailment_details"
+                          filled
+                          color="deep-purple"
+                          :rules="textRules"
+                          label="Notes from Today's Visit: "
+                        ></v-textarea>
+                      </v-col>
+                      <v-col cols="12" md="12">
+                        <v-textarea
+                          v-model="newVisit.patient_response"
+                          filled
+                          color="deep-purple"
+                          label="Response: "
+                        ></v-textarea>
+                      </v-col>
+                    </v-row>
+                  </v-container>
+                </v-form>
+              </v-row>
+            </v-container>
+          </v-card-text>
+          <v-card-actions>
+            <v-spacer></v-spacer>
+            <v-btn color="blue darken-1" text @click="close">
+              Cancel
+            </v-btn>
+            <v-btn v-if="editedIndex < 0" color="blue darken-1" text @click.stop="save">
+              Save
+            </v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-dialog>
+      <v-data-table
+        dense
+        :headers="headers"
+        :items="patient.patientHistory"
+        item-key="name"
+        class="elevation-1"
+      >
+        <template v-slot:item.date_of_visit="{ item }">
+          <span>{{ item ? new Date(item.date_of_visit).toLocaleString() : "" }}</span>
+        </template>
+        <template v-slot:item.actions="{ item }">
+          <v-icon small class="mr-2" @click="editItem(item)">
+            mdi-eye
+          </v-icon>
+        </template>
+      </v-data-table>
+    </v-card>
+  </v-container>
 </template>
 
 <script>
 import axios from "axios";
 import router from "../../router";
 export default {
-  data: function () {
+  data: function() {
     return {
       patient: [],
       menu: false,
+      editedIndex: -1,
       headers: [
         {
           text: "Date",
@@ -127,13 +145,14 @@ export default {
         },
         { text: "Ailment Details", value: "ailment_details" },
         { text: "Patient Response", value: "patient_response" },
+        { text: "Actions", value: "actions", sortable: false },
       ],
       dialog: false,
       newVisit: {
         patient_id: this.$route.params.pid,
         date_of_visit: new Date().toISOString().substr(0, 10),
-        ailment_details: '',
-        patient_response: '',
+        ailment_details: "",
+        patient_response: "",
         medicines: [
           {
             med_id: 0,
@@ -161,16 +180,16 @@ export default {
     };
   },
   methods: {
-    findinvoice: function (med_id) {
+    findinvoice: function(med_id) {
       var self = this;
       axios
         .get("https://api.thewebappdev.com/patient/view/" + med_id)
-        .then(function (response) {
+        .then(function(response) {
           // handle success
           console.log(response);
           self.patient = response.data;
         })
-        .catch(function (error) {
+        .catch(function(error) {
           // handle error
           if (error.response && error.response.status === 401) {
             router.push({ name: "login" });
@@ -178,14 +197,14 @@ export default {
           console.log(error);
           return null;
         })
-        .then(function () {
+        .then(function() {
           // always executed
         });
     },
-    close: function () {
+    close: function() {
       this.dialog = false;
     },
-    save: function () {
+    save: function() {
       if (this.$refs.form.validate()) {
         var self = this;
         axios
@@ -198,13 +217,13 @@ export default {
               },
             }
           )
-          .then(function (response) {
+          .then(function(response) {
             // handle success
             //console.log(response);
             self.findinvoice(self.$route.params.pid);
             self.dialog = false;
           })
-          .catch(function (error) {
+          .catch(function(error) {
             // handle error
             if (error.response && error.response.status === 401) {
               router.push({ name: "login" });
@@ -212,10 +231,15 @@ export default {
             alert(error.response.data);
             console.log(error);
           })
-          .then(function () {
+          .then(function() {
             // always executed
           });
       }
+    },
+    editItem(item) {
+      this.editedIndex = this.patient.patientHistory.indexOf(item);
+      this.newVisit = Object.assign({}, item);
+      this.dialog = true;
     },
   },
   mounted() {
@@ -224,5 +248,4 @@ export default {
 };
 </script>
 
-<style>
-</style>
+<style></style>

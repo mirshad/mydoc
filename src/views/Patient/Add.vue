@@ -3,7 +3,7 @@
     <router-link :to="{ path: '/member/patient' }"
       >Back to Patients list</router-link
     >
-    
+
     <h2>Add</h2>
     <v-form ref="form">
       <v-text-field
@@ -38,10 +38,10 @@
         color="deep-purple"
         label="Contact Number: "
       ></v-text-field>
-      
 
-
-      <v-btn color="success" depressed class="mr-4" @click="AddMedicine">Add</v-btn>
+      <v-btn color="success" depressed class="mr-4" @click="AddPatient"
+        >Add</v-btn
+      >
     </v-form>
   </v-container>
 </template>
@@ -52,18 +52,20 @@ import axios from "axios";
 import router from "../../router";
 
 export default {
-  data: function () {
+  data: function() {
     return {
       isAvailable: false,
-      inputRules: [        
-        v => (parseInt(v) >= 0 && parseInt(v) < 100) || 'Age should be less than 100 and greater than 0'
+      inputRules: [
+        (v) =>
+          (parseInt(v) >= 0 && parseInt(v) < 100) ||
+          "Age should be less than 100 and greater than 0",
       ],
       numberRules: [
-        v => Number.isInteger(parseInt(v)) || 'Enter integer values',
-        v => parseInt(v) > 0 || 'Enter value greaater than 0'
+        (v) => Number.isInteger(parseInt(v)) || "Enter integer values",
+        (v) => parseInt(v) > 0 || "Enter value greaater than 0",
       ],
       phoneRules: [
-        v => (v.length == 10) || 'Enter valid 10 digit phone number'
+        (v) => v.length == 10 || "Enter valid 10 digit phone number",
       ],
       patient: {
         id: 42,
@@ -78,45 +80,48 @@ export default {
     };
   },
   methods: {
-    AddMedicine: function () {
-      if(this.$refs.form.validate()){
-      var self = this;
-      axios
-        .post("https://api.thewebappdev.com/patient/add", self.patient, {
-          headers: {
-            Authorization: `Bearer ${window.localStorage.getItem("token")}`,
-          },
-        })
-        .then(function (response) {
-          // handle success
-          //console.log(response);
-          router.push({ name: "pt-list" });
-        })
-        .catch(function (error) {
-          // handle error
-          if (error.response && error.response.status === 401) {
-            router.push({ name: "login" });
-          }
-          alert(error.response.data);
-          console.log(error);
-        })
-        .then(function () {
-          // always executed
-        });
+    AddPatient: function() {
+      if (this.$refs.form.validate()) {
+        var self = this;
+        axios
+          .post("https://api.thewebappdev.com/patient/add", self.patient, {
+            headers: {
+              Authorization: `Bearer ${window.localStorage.getItem("token")}`,
+            },
+          })
+          .then(function(response) {
+            // handle success
+            //console.log(response);
+            self.$router.push({ name: "pt-list" });
+          })
+          .catch(function(error) {
+            // handle error
+            if (error.response && error.response.status === 401) {
+              window.localStorage.removeItem("clientId");
+              window.localStorage.removeItem("token");
+              self.$router.replace({ name: "login" });
+            } else {
+              alert(error.response.data);
+              console.log(error);
+            }
+            //return Promise.reject(error);
+          })
+          .then(function() {
+            // always executed
+          });
       }
     },
     setStatus: function(e) {
       console.log(e);
-      this.medicine.is_available = e ? 'Y' : 'N';
-    }
+      this.medicine.is_available = e ? "Y" : "N";
+    },
   },
   computed: {
     getStatus: function() {
-      return this.medicine.isAvailable == 'Y' ? true : false;
+      return this.medicine.isAvailable == "Y" ? true : false;
     },
-  }
+  },
 };
 </script>
 
-<style>
-</style>
+<style></style>

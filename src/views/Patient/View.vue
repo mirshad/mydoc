@@ -19,7 +19,7 @@
       <v-card-title>Patient History</v-card-title>
       <v-dialog v-model="dialog" max-width="500px">
         <template v-slot:activator="{ on, attrs }">
-          <v-btn color="primary" dark class="mb-2" v-bind="attrs" v-on="on" @click="editedIndex = -1">
+          <v-btn color="primary" dark class="mb-2" v-bind="attrs" v-on="on" @click="addItem">
             Add Visit
           </v-btn>
         </template>
@@ -104,6 +104,9 @@
             <v-btn v-if="editedIndex < 0" color="blue darken-1" text @click.stop="save">
               Save
             </v-btn>
+            <v-btn v-else color="blue darken-1" text @click.stop="update">
+              Update
+            </v-btn>
           </v-card-actions>
         </v-card>
       </v-dialog>
@@ -115,7 +118,7 @@
         class="elevation-1"
       >
         <template v-slot:item.date_of_visit="{ item }">
-          <span>{{ item ? new Date(item.date_of_visit).toLocaleString() : "" }}</span>
+          <span>{{ item ? item.date_of_visit : "" }}</span>
         </template>
         <template v-slot:item.actions="{ item }">
           <v-icon small class="mr-2" @click="editItem(item)">
@@ -147,10 +150,11 @@ export default {
         { text: "Patient Response", value: "patient_response" },
         { text: "Actions", value: "actions", sortable: false },
       ],
+      date: '',
       dialog: false,
       newVisit: {
         patient_id: this.$route.params.pid,
-        date_of_visit: new Date().toISOString().substr(0, 10),
+        date_of_visit: '',
         ailment_details: "",
         patient_response: "",
         medicines: [
@@ -160,6 +164,14 @@ export default {
             mode: "",
           },
         ],
+        id: 0
+      },
+      defaultItem: {
+        patient_id: this.$route.params.pid,
+        date_of_visit: new Date().toISOString().substr(0, 10),
+        ailment_details: "",
+        patient_response: "",        
+        id: 0
       },
 
       inputRules: [
@@ -236,11 +248,49 @@ export default {
           });
       }
     },
+    update: function() {
+      if (this.$refs.form.validate()) {
+        var self = this;
+        axios
+          .post(
+            "https://api.thewebappdev.com/patient/history/edit",
+            self.newVisit,
+            {
+              headers: {
+                Authorization: `Bearer ${window.localStorage.getItem("token")}`,
+              },
+            }
+          )
+          .then(function(response) {
+            // handle success
+            //console.log(response);
+            self.findinvoice(self.$route.params.pid);
+            self.dialog = false;
+          })
+          .catch(function(error) {
+            // handle error
+            if (error.response && error.response.status === 401) {
+              router.push({ name: "login" });
+            }
+            alert(error.response.data);
+            console.log(error);
+          })
+          .then(function() {
+            // always executed
+          });
+      }
+    },
     editItem(item) {
       this.editedIndex = this.patient.patientHistory.indexOf(item);
       this.newVisit = Object.assign({}, item);
+      this.newVisit.id = item.ph_id;
+      console.log(this.newVisit);
       this.dialog = true;
     },
+    addItem() {
+      this.editedIndex = -1;
+      this.newVisit =   Object.assign({}, this.defaultItem);
+    }
   },
   mounted() {
     this.findinvoice(this.$route.params.pid);

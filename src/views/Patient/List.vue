@@ -32,6 +32,9 @@
                 <v-list-item-subtitle
                   v-text="'Age: ' + item.age"
                 ></v-list-item-subtitle>
+                <v-list-item-subtitle
+                  v-text="'Contact Number: ' + item.contact_number"
+                ></v-list-item-subtitle>
               </v-list-item-content>
 
               <v-list-item-action>

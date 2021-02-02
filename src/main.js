@@ -3,8 +3,9 @@ import App from './App.vue'
 import router from './router'
 import axios from 'axios'
 import vuetify from './plugins/vuetify';
+import './registerServiceWorker'
 
-Vue.config.productionTip = false
+Vue.config.productionTip = true
 
 new Vue({
   router,
@@ -21,6 +22,6 @@ axios.interceptors.response.use((response) => {
     console.log('the error response status is:', error.response.status);
     window.localStorage.removeItem("clientId");
     window.localStorage.removeItem("token");
-    this.$router.replace({ name: "login" });
+    router.replace({ name: "login" });
   }
 });

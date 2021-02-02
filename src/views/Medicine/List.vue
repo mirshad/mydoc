@@ -71,6 +71,11 @@
                     inset
                     :label="`In Stock`"
                   ></v-switch>
+                  <v-switch
+                    v-model="editedItem.is_available"
+                    inset
+                    :label="`In Available`"
+                  ></v-switch>
                 </v-form>
               </v-container>
             </v-card-text>
@@ -158,28 +163,30 @@ export default {
         
         { text: "Bottle Code", value: "bottle_code" },
         { text: "Manufacturer", value: "manufacturer" },
-        { text: "Is in Stock", value: "is_in_stock" },
         { text: "Stock size", value: "stock_size"},
         { text: "Potency", value: "potency" },
+        { text: "Is in Stock", value: "is_in_stock" },
         { text: "Actions", value: "actions", sortable: false },
       ],
       editedIndex: -1,
       editedItem: {
         name: "",
         bottle_code: "",
-        manufacturer: "",
-        is_in_stock: false,
-        stock_size: 0,
+        manufacturer: "SBL",
+        is_in_stock: true,
+        is_available: true,
+        stock_size: "30 ml",
         potency: 0,
         id: 0,
       },
       defaultItem: {
         name: "",
         bottle_code: 0,
-        manufacturer: "",
+        manufacturer: "SBL",
         is_in_stock: false,
-        stock_size: 0, 
-        potency: 0
+        is_available: true,
+        stock_size: "30 ml", 
+        potency: 200
       },
     };
   },
@@ -277,14 +284,9 @@ export default {
         })
         .catch(function(error) {
           // handle error
-          if (error.response && error.response.status === 401) {
-               window.localStorage.removeItem("clientId");
-              window.localStorage.removeItem("token");
-              self.$router.replace({ name: "login" });
-            } else {
-              alert(error.response.data);
+          
               console.log(error);
-            }
+           
         })
         .then(function() {
           // always executed
@@ -302,18 +304,14 @@ export default {
           .then(function(response) {
             // handle success
             //console.log(response);
-            router.push({ name: "md-list" });
+            self.initialize();
+            self.dialog = false;
           })
           .catch(function(error) {
             // handle error
-            if (error.response && error.response.status === 401) {
-               window.localStorage.removeItem("clientId");
-              window.localStorage.removeItem("token");
-              self.$router.replace({ name: "login" });
-            } else {
-              alert(error.response.data);
+           
               console.log(error);
-            }
+            
           })
           .then(function() {
             // always executed

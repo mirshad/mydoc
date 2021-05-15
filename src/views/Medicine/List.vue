@@ -3,7 +3,6 @@
     :headers="headers"
     :items="medicines"
     :search="search"
-    sort-by="id"
     class="elevation-1 row-pointer"
   >
     <template v-slot:top>
@@ -43,7 +42,7 @@
                   <v-text-field
                     v-model="editedItem.bottle_code"
                     filled
-                    :rules="numberRules"
+                    :rules="codeRules"
                     color="deep-purple"
                     label="Bottle Code: "
                   ></v-text-field>
@@ -57,6 +56,7 @@
                   <v-text-field
                     v-model="editedItem.potency"
                     filled
+                    :rules="inputRules"
                     color="deep-purple"
                     label="Potency: "
                   ></v-text-field>
@@ -149,6 +149,10 @@ export default {
         (value) => !!value || 'Required.',
         (v) => v.length >= 3 || "Minimum Length is 3 characters",
       ],
+      codeRules: [
+        (value) => !!value || 'Required.',
+        (v) => v.length >= 2 && v.length < 5 || "Minimum Length is 2 and Max 5 characters",
+      ],
       numberRules: [
         (v) => Number.isInteger(parseInt(v)) || "Enter integer values",
         (v) => parseInt(v) > 0 || "Enter value greaater than 0",
@@ -157,7 +161,7 @@ export default {
         {
           text: "Name",
           align: "start",
-          sortable: true,
+          sortable: false,
           value: "name",
         },
         
@@ -165,7 +169,8 @@ export default {
         { text: "Manufacturer", value: "manufacturer" },
         { text: "Stock size", value: "stock_size"},
         { text: "Potency", value: "potency" },
-        { text: "Is in Stock", value: "is_in_stock" },
+        { text: "Is in Stock", value: "is_in_stock",
+          sortable: true, },
         { text: "Actions", value: "actions", sortable: false },
       ],
       editedIndex: -1,
@@ -213,7 +218,7 @@ export default {
     initialize: function() {
       var self = this;
       axios
-        .get("https://api.thewebappdev.com/medicines/list")
+        .get("/medicines/list")
         .then(function(response) {
           // handle success
           //console.log(response);
@@ -272,11 +277,11 @@ export default {
     UpdateMedicine: function() {
       var self = this;
       axios
-        .post("https://api.thewebappdev.com/medicines/edit", self.editedItem, {
+        .post("/medicines/edit", self.editedItem, {
           headers: {
             Authorization: `Bearer ${window.localStorage.getItem("token")}`,
           },
-        })
+      })
         .then(function(response) {
           // handle success
           //console.log(response);
@@ -296,11 +301,11 @@ export default {
       if (this.$refs.form.validate()) {
         var self = this;
         axios
-          .post("https://api.thewebappdev.com/medicines/add", self.editedItem, {
-            headers: {
-              Authorization: `Bearer ${window.localStorage.getItem("token")}`,
-            },
-          })
+          .post("/medicines/add", self.editedItem, {
+          headers: {
+            Authorization: `Bearer ${window.localStorage.getItem("token")}`,
+          },
+      })
           .then(function(response) {
             // handle success
             //console.log(response);
@@ -323,11 +328,7 @@ export default {
       var self = this;
       if (confirm("Do you want to delete?")) {
         axios
-          .get("https://api.thewebappdev.com/medicines/delete/" + id.id, {
-            headers: {
-              Authorization: `Bearer ${window.localStorage.getItem("token")}`,
-            },
-          })
+          .get("/medicines/delete/" + id.id)
           .then(function(response) {
             // handle success
             //console.log(response);

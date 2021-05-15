@@ -9,6 +9,7 @@
       <v-text-field
         v-model="patient.name"
         filled
+        :rules="required"
         color="deep-purple"
         label="Name: "
       ></v-text-field>
@@ -38,7 +39,12 @@
         color="deep-purple"
         label="Contact Number: "
       ></v-text-field>
-      
+      <v-textarea
+        v-model="patient.details"
+        filled
+        color="deep-purple"
+        label="Details: "
+      ></v-textarea>
       
       
       <v-btn
@@ -59,6 +65,9 @@ export default {
   data: function () {
     return {
       isAvailable: null,
+      required: [
+        (v) => v.length > 0 || "Value is required"
+      ],
       inputRules: [        
         v => (parseInt(v) >= 0 && parseInt(v) < 100) || 'Age should be less than 100 and greater than 0'
       ],
@@ -67,7 +76,7 @@ export default {
         v => parseInt(v) > 0 || 'Enter value greaater than 0'
       ],
       phoneRules: [
-        v => (v.length = 10) || 'Enter valid 10 digit phone number'
+        v => (v.length == 10) || 'Enter valid 10 digit phone number'
       ],
       patient: {
         id: 42,
@@ -78,16 +87,17 @@ export default {
         gender: null,
         contact_number: null,
         potency: 30,
+        details: ""
       },
     };
   },
   methods: {
     UpdateMedicine: function () {
       var self = this;
-      axios.post("https://api.thewebappdev.com/patient/edit", self.patient, {
-        headers: {
-          Authorization: `Bearer ${window.localStorage.getItem("token")}`,
-        },
+      axios.post("/patient/edit", self.patient, {
+          headers: {
+            Authorization: `Bearer ${window.localStorage.getItem("token")}`,
+          },
       }).then(function (response) {
               // handle success
               //console.log(response);
@@ -112,7 +122,7 @@ export default {
     findinvoice: function (med_id) {
       var self = this;
       axios
-        .get("https://api.thewebappdev.com/patient/view/" + med_id)
+        .get("/patient/view/" + med_id)
         .then(function (response) {
           // handle success
           console.log(response);

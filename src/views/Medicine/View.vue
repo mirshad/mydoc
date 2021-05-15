@@ -39,7 +39,7 @@ export default {
     findinvoice: function (med_id) {
       var self = this;
       axios
-        .get("https://api.thewebappdev.com/medicines/view/" + med_id)
+        .get("/medicines/view/" + med_id)
         .then(function (response) {
           // handle success
           console.log(response);

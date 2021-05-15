@@ -94,6 +94,7 @@ export default {
     return {
       invoices: [],
       searchKey: "",
+      hidden: false
     };
   },
   computed: {
@@ -112,7 +113,7 @@ export default {
     initialize: function () {
       var self = this;
       axios
-        .get("https://api.thewebappdev.com/patient/list")
+        .get("/patient/list")
         .then(function (response) {
           // handle success
           //console.log(response);
@@ -136,7 +137,7 @@ export default {
       var self = this;
       if(confirm('Do you want to delete?')){
       axios
-        .get("https://api.thewebappdev.com/patient/delete/" + id, {
+        .get("/patient/delete/" + id, {
         headers: {
           Authorization: `Bearer ${window.localStorage.getItem("token")}`,
         }})

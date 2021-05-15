@@ -87,11 +87,11 @@ export default {
       if(this.$refs.form.validate()){
       var self = this;
       axios
-        .post("https://api.thewebappdev.com/medicines/add", self.medicine, {
+        .post("/medicines/add", self.medicine,{
           headers: {
             Authorization: `Bearer ${window.localStorage.getItem("token")}`,
           },
-        })
+      })
         .then(function (response) {
           // handle success
           //console.log(response);

@@ -12,7 +12,6 @@
         v-model="login.password"
         filled
         color="deep-purple"
-        counter="6"
         label="Password"
         style="min-height: 96px"
         type="password"
@@ -61,14 +60,14 @@ export default {
       var login = this.login;
       var self = this;
       axios
-        .post("https://api.thewebappdev.com/Login", {
+        .post("login", {
           UserName: login.name,
           Password: login.password,
         })
         .then(function (response) {
           if (response.data) {
             axios
-              .post("https://api.thewebappdev.com/token", {
+              .post("token", {
                 ClientId: response.data.clientId,
                 ClientSecret: response.data.clientSecret,
               })

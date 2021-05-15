@@ -7,6 +7,11 @@ import './registerServiceWorker'
 
 Vue.config.productionTip = true
 
+//axios.defaults.baseURL = "https://localhost:44390";
+axios.defaults.baseURL = "https://api.thewebappdev.com";
+
+
+//axios.defaults.headers.common['Authorization'] = `Bearer ${window.localStorage.getItem("token")}`;
 new Vue({
   router,
   axios,
@@ -22,6 +27,7 @@ axios.interceptors.response.use((response) => {
     console.log('the error response status is:', error.response.status);
     window.localStorage.removeItem("clientId");
     window.localStorage.removeItem("token");
-    router.replace({ name: "login" });
+    alert("Session Expired! Please login again.")
+    window.location.href = "/";
   }
 });

@@ -9,6 +9,7 @@
       <v-text-field
         v-model="patient.name"
         filled
+        :rules="required"
         color="deep-purple"
         label="Name: "
       ></v-text-field>
@@ -38,6 +39,13 @@
         color="deep-purple"
         label="Contact Number: "
       ></v-text-field>
+      <v-textarea
+        v-model="patient.details"
+        filled
+        :rules="required"
+        color="deep-purple"
+        label="Details: "
+      ></v-textarea>
 
       <v-btn color="success" depressed class="mr-4" @click="AddPatient"
         >Add</v-btn
@@ -55,6 +63,9 @@ export default {
   data: function() {
     return {
       isAvailable: false,
+      required: [
+        (v) => v.length > 0 || "Value is required"
+      ],
       inputRules: [
         (v) =>
           (parseInt(v) >= 0 && parseInt(v) < 100) ||
@@ -75,7 +86,7 @@ export default {
         is_first_visit: "Y",
         gender: null,
         contact_number: null,
-        potency: 30,
+        details: "",
       },
     };
   },
@@ -84,11 +95,11 @@ export default {
       if (this.$refs.form.validate()) {
         var self = this;
         axios
-          .post("https://api.thewebappdev.com/patient/add", self.patient, {
-            headers: {
-              Authorization: `Bearer ${window.localStorage.getItem("token")}`,
-            },
-          })
+          .post("/patient/add", self.patient, {
+          headers: {
+            Authorization: `Bearer ${window.localStorage.getItem("token")}`,
+          },
+      })
           .then(function(response) {
             // handle success
             //console.log(response);

@@ -87,11 +87,12 @@ export default {
   methods: {
     UpdateMedicine: function () {
       var self = this;
-      axios.post("https://api.thewebappdev.com/medicines/edit", self.medicine, {
-        headers: {
-          Authorization: `Bearer ${window.localStorage.getItem("token")}`,
-        },
-      }).then(function (response) {
+      axios.post("/medicines/edit", self.medicine, {
+          headers: {
+            Authorization: `Bearer ${window.localStorage.getItem("token")}`,
+          },
+      }
+          ).then(function (response) {
               // handle success
               //console.log(response);
               router.push({name: 'md-list'});
@@ -112,7 +113,7 @@ export default {
     findinvoice: function (med_id) {
       var self = this;
       axios
-        .get("https://api.thewebappdev.com/medicines/view/" + med_id)
+        .get("/medicines/view/" + med_id)
         .then(function (response) {
           // handle success
           console.log(response);

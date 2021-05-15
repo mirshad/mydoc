@@ -14,6 +14,7 @@
       >
       <v-card-text><strong>Age: </strong>{{ patient.age }}</v-card-text>
       <v-card-text><strong>Gender: </strong>{{ patient.gender }}</v-card-text>
+      <v-card-text><strong>Details: </strong>{{ patient.details }}</v-card-text>
     </v-card>
     <v-card>
       <v-card-title>Patient History</v-card-title>
@@ -195,10 +196,10 @@ export default {
     findinvoice: function(med_id) {
       var self = this;
       axios
-        .get("https://api.thewebappdev.com/patient/view/" + med_id)
+        .get("/patient/view/" + med_id)
         .then(function(response) {
           // handle success
-          console.log(response);
+          //console.log(response);
           self.patient = response.data;
         })
         .catch(function(error) {
@@ -221,7 +222,7 @@ export default {
         var self = this;
         axios
           .post(
-            "https://api.thewebappdev.com/patient/history/add",
+            "/patient/history/add",
             self.newVisit,
             {
               headers: {
@@ -253,7 +254,7 @@ export default {
         var self = this;
         axios
           .post(
-            "https://api.thewebappdev.com/patient/history/edit",
+            "/patient/history/edit",
             self.newVisit,
             {
               headers: {

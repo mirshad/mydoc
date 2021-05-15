@@ -218,7 +218,11 @@ export default {
     initialize: function() {
       var self = this;
       axios
-        .get("/medicines/list")
+        .get("/medicines/list", {
+          headers: {
+            Authorization: `Bearer ${window.localStorage.getItem("token")}`,
+          },
+      })
         .then(function(response) {
           // handle success
           //console.log(response);

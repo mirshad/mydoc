@@ -113,7 +113,11 @@ export default {
     findinvoice: function (med_id) {
       var self = this;
       axios
-        .get("/medicines/view/" + med_id)
+        .get("/medicines/view/" + med_id, {
+          headers: {
+            Authorization: `Bearer ${window.localStorage.getItem("token")}`,
+          },
+      })
         .then(function (response) {
           // handle success
           console.log(response);

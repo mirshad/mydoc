@@ -11,7 +11,7 @@
             <v-icon color="red darken-2">mdi-medical-bag</v-icon>
           </v-list-item-icon>
           <v-list-item-content>
-            <v-list-item-title>Medicine Info</v-list-item-title>
+            <v-list-item-title>Medicine Information </v-list-item-title>
           </v-list-item-content>
         </v-list-item>
         <v-list-item

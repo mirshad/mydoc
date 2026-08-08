@@ -68,6 +68,15 @@ function initSchema() {
       updated_at TEXT NOT NULL DEFAULT (datetime('now')),
       FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE
     );
+
+    CREATE TABLE IF NOT EXISTS patient_medicines (
+      patient_id INTEGER NOT NULL,
+      medicine_id INTEGER NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (patient_id, medicine_id),
+      FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
+      FOREIGN KEY (medicine_id) REFERENCES medicines(id) ON DELETE CASCADE
+    );
   `)
 }
 

@@ -17,6 +17,54 @@ function getPatientHistory(patientId) {
     .all(patientId)
 }
 
+function getPrescribedMedicines(patientId) {
+  return db
+    .prepare(
+      `SELECT m.id, m.name, m.bottle_code, m.manufacturer, m.potency
+       FROM patient_medicines pm
+       INNER JOIN medicines m ON m.id = pm.medicine_id
+       WHERE pm.patient_id = ?
+       ORDER BY m.name COLLATE NOCASE`
+    )
+    .all(patientId)
+}
+
+function normalizeMedicineIds(input) {
+  if (!Array.isArray(input)) return []
+
+  const ids = input
+    .map((item) => {
+      if (item == null) return null
+      if (typeof item === 'object') return Number(item.id ?? item.medicine_id)
+      return Number(item)
+    })
+    .filter((id) => Number.isInteger(id) && id > 0)
+
+  return [...new Set(ids)]
+}
+
+function setPrescribedMedicines(patientId, medicinesInput) {
+  const medicineIds = normalizeMedicineIds(medicinesInput)
+
+  const replace = db.transaction((ids) => {
+    db.prepare('DELETE FROM patient_medicines WHERE patient_id = ?').run(patientId)
+
+    const insert = db.prepare(
+      `INSERT OR IGNORE INTO patient_medicines (patient_id, medicine_id) VALUES (?, ?)`
+    )
+
+    for (const medicineId of ids) {
+      const exists = db.prepare('SELECT id FROM medicines WHERE id = ?').get(medicineId)
+      if (exists) {
+        insert.run(patientId, medicineId)
+      }
+    }
+  })
+
+  replace(medicineIds)
+  return getPrescribedMedicines(patientId)
+}
+
 router.get('/list', (_req, res) => {
   const rows = db
     .prepare(
@@ -44,6 +92,7 @@ router.get('/view/:id', (req, res) => {
   return res.json({
     ...mapPatient(row),
     patientHistory: getPatientHistory(row.id),
+    prescribed_medicines: getPrescribedMedicines(row.id),
   })
 })
 
@@ -60,7 +109,10 @@ router.get('/edit/:id', (req, res) => {
     return res.status(404).send('Patient not found')
   }
 
-  return res.json(mapPatient(row))
+  return res.json({
+    ...mapPatient(row),
+    prescribed_medicines: getPrescribedMedicines(row.id),
+  })
 })
 
 router.post('/add', (req, res) => {
@@ -129,6 +181,11 @@ router.post('/edit', (req, res) => {
     id
   )
 
+  const prescribedMedicines = setPrescribedMedicines(
+    id,
+    body.prescribed_medicines ?? body.prescribed_medicine_ids ?? []
+  )
+
   const updated = db
     .prepare(
       `SELECT id, name, address, age, gender, contact_number, details, is_first_visit
@@ -136,7 +193,10 @@ router.post('/edit', (req, res) => {
     )
     .get(id)
 
-  return res.json(mapPatient(updated))
+  return res.json({
+    ...mapPatient(updated),
+    prescribed_medicines: prescribedMedicines,
+  })
 })
 
 router.get('/delete/:id', (req, res) => {

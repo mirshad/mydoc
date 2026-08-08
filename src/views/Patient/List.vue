@@ -1,54 +1,75 @@
 <template>
-  <v-container>
-    <h2>Patient List</h2>
+  <div class="page-shell">
+    <header class="page-header">
+      <p class="page-kicker">Patients</p>
+      <h1 class="page-title">Patient list</h1>
+      <p class="page-subtitle">Search and open a patient record to review visits.</p>
+    </header>
+
     <v-text-field
       v-model="searchKey"
-      label="Search by Patient Name"
+      label="Search by patient name"
       prepend-inner-icon="mdi-magnify"
       variant="outlined"
-      density="compact"
-      class="mb-4"
+      density="comfortable"
+      class="search-field mb-4"
       hide-details
       clearable
     />
 
-    <v-list lines="three">
-      <template v-for="(item, index) in filteredPatients" :key="item.id">
-        <v-list-item @click="toggle(item.id)">
-          <v-list-item-title>{{ item.name }}</v-list-item-title>
-          <v-list-item-subtitle>Address: {{ item.address }}</v-list-item-subtitle>
-          <v-list-item-subtitle>Gender: {{ item.gender }}</v-list-item-subtitle>
-          <v-list-item-subtitle>Age: {{ item.age }}</v-list-item-subtitle>
-          <v-list-item-subtitle>Contact Number: {{ item.contact_number }}</v-list-item-subtitle>
+    <section v-if="filteredPatients.length" class="patient-list surface-panel">
+      <article
+        v-for="item in filteredPatients"
+        :key="item.id"
+        class="patient-row"
+        role="button"
+        tabindex="0"
+        @click="toggle(item.id)"
+        @keydown.enter.prevent="toggle(item.id)"
+        @keydown.space.prevent="toggle(item.id)"
+      >
+        <div>
+          <h2 class="patient-row__name">{{ item.name }}</h2>
+          <div class="patient-row__meta">
+            <span v-if="item.age != null">Age {{ item.age }}</span>
+            <span v-if="item.gender">{{ item.gender }}</span>
+            <span v-if="item.contact_number">{{ item.contact_number }}</span>
+            <span v-if="item.address">{{ item.address }}</span>
+          </div>
+        </div>
 
-          <template #append>
-            <v-btn
-              icon="mdi-file-edit-outline"
-              variant="text"
-              :to="{ name: 'pt-edit', params: { pid: item.id } }"
-              @click.stop
-            />
-            <v-btn
-              icon="mdi-delete"
-              color="red"
-              variant="text"
-              @click.stop="deleteItem(item.id)"
-            />
-          </template>
-        </v-list-item>
-        <v-divider v-if="index < filteredPatients.length - 1" />
-      </template>
-    </v-list>
+        <div class="patient-row__actions" @click.stop>
+          <v-btn
+            icon="mdi-file-edit-outline"
+            variant="text"
+            color="primary"
+            aria-label="Edit patient"
+            :to="{ name: 'pt-edit', params: { pid: item.id } }"
+          />
+          <v-btn
+            icon="mdi-delete-outline"
+            variant="text"
+            color="error"
+            aria-label="Delete patient"
+            @click="deleteItem(item.id)"
+          />
+        </div>
+      </article>
+    </section>
+
+    <section v-else class="empty-state surface-panel">
+      <p class="page-subtitle mb-0">No patients match your search.</p>
+    </section>
 
     <v-btn
-      color="red"
+      color="primary"
       icon="mdi-plus"
       size="large"
       class="fab-add"
-      elevation="2"
+      aria-label="Add patient"
       @click="add"
     />
-  </v-container>
+  </div>
 </template>
 
 <script>
@@ -106,10 +127,17 @@ export default {
 </script>
 
 <style scoped>
-.fab-add {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 5;
+.search-field {
+  max-width: 28rem;
+}
+
+.patient-list {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.55rem;
+}
+
+.empty-state {
+  padding: 1.25rem 1.35rem;
 }
 </style>

@@ -1,27 +1,44 @@
 <template>
-  <v-container>
-    <v-form @submit.prevent="loginUser">
-      <v-text-field
-        v-model="login.name"
-        variant="filled"
-        color="deep-purple"
-        label="Email Id"
-        autocomplete="username"
-      />
-      <v-text-field
-        v-model="login.password"
-        variant="filled"
-        color="deep-purple"
-        label="Password"
-        type="password"
-        autocomplete="current-password"
-      />
+  <div class="login-layout">
+    <section class="login-panel surface-panel" aria-labelledby="login-title">
+      <div class="login-brand">
+        <div class="login-brand__mark" aria-hidden="true">Md</div>
+        <h1 id="login-title" class="page-title">My Doc</h1>
+        <p class="page-subtitle">Sign in to manage medicines and patient visits.</p>
+      </div>
 
-      <v-btn type="submit" color="success" variant="flat" class="mr-4" :loading="progressBar">
-        Login
-      </v-btn>
-    </v-form>
-  </v-container>
+      <v-form class="form-stack" @submit.prevent="loginUser">
+        <v-text-field
+          v-model="login.name"
+          label="Email"
+          autocomplete="username"
+          prepend-inner-icon="mdi-email-outline"
+          hide-details="auto"
+        />
+        <v-text-field
+          v-model="login.password"
+          label="Password"
+          type="password"
+          autocomplete="current-password"
+          prepend-inner-icon="mdi-lock-outline"
+          hide-details="auto"
+        />
+
+        <div class="action-row">
+          <v-btn
+            type="submit"
+            color="primary"
+            size="large"
+            variant="flat"
+            block
+            :loading="progressBar"
+          >
+            Sign in
+          </v-btn>
+        </div>
+      </v-form>
+    </section>
+  </div>
 </template>
 
 <script>

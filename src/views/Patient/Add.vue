@@ -1,53 +1,37 @@
 <template>
-  <v-container>
-    <router-link :to="{ path: '/member/patient' }">Back to Patients list</router-link>
+  <div class="page-shell">
+    <router-link class="back-link" :to="{ path: '/member/patient' }">
+      <v-icon icon="mdi-arrow-left" size="small" />
+      Back to patients
+    </router-link>
 
-    <h2>Add</h2>
-    <v-form ref="form">
-      <v-text-field
-        v-model="patient.name"
-        variant="filled"
-        :rules="required"
-        color="deep-purple"
-        label="Name: "
-      />
-      <v-text-field
-        v-model="patient.address"
-        variant="filled"
-        color="deep-purple"
-        label="Address: "
-      />
-      <v-text-field
-        v-model="patient.age"
-        variant="filled"
-        :rules="inputRules"
-        color="deep-purple"
-        label="Age: "
-      />
-      <v-text-field
-        v-model="patient.gender"
-        variant="filled"
-        color="deep-purple"
-        label="Gender: "
-      />
-      <v-text-field
-        v-model="patient.contact_number"
-        variant="filled"
-        :rules="phoneRules"
-        color="deep-purple"
-        label="Contact Number: "
-      />
-      <v-textarea
-        v-model="patient.details"
-        variant="filled"
-        :rules="required"
-        color="deep-purple"
-        label="Details: "
-      />
+    <header class="page-header">
+      <p class="page-kicker">Patients</p>
+      <h1 class="page-title">Add patient</h1>
+      <p class="page-subtitle">Create a new patient record for clinic visits.</p>
+    </header>
 
-      <v-btn color="success" variant="flat" class="mr-4" @click="addPatient">Add</v-btn>
-    </v-form>
-  </v-container>
+    <section class="surface-panel form-panel">
+      <v-form ref="form" class="form-stack">
+        <v-text-field v-model="patient.name" :rules="required" label="Name" />
+        <v-text-field v-model="patient.address" label="Address" />
+        <v-text-field v-model="patient.age" :rules="inputRules" label="Age" />
+        <v-text-field v-model="patient.gender" label="Gender" />
+        <v-text-field
+          v-model="patient.contact_number"
+          :rules="phoneRules"
+          label="Contact number"
+        />
+        <v-textarea v-model="patient.details" :rules="required" label="Details" auto-grow />
+
+        <div class="action-row">
+          <v-btn color="primary" variant="flat" size="large" @click="addPatient">
+            Add patient
+          </v-btn>
+        </div>
+      </v-form>
+    </section>
+  </div>
 </template>
 
 <script>
@@ -91,3 +75,10 @@ export default {
   },
 }
 </script>
+
+<style scoped>
+.form-panel {
+  max-width: 40rem;
+  padding: clamp(1.1rem, 2.5vw, 1.6rem);
+}
+</style>

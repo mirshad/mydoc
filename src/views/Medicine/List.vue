@@ -1,109 +1,121 @@
 <template>
-  <v-data-table
-    :headers="headers"
-    :items="medicines"
-    :search="search"
-    class="elevation-1 row-pointer"
-  >
-    <template #top>
-      <v-toolbar flat>
-        <v-toolbar-title>Medicines</v-toolbar-title>
-        <v-divider class="mx-4" inset vertical />
-        <v-text-field
-          v-model="search"
-          append-inner-icon="mdi-magnify"
-          label="Search"
-          single-line
-          hide-details
-          density="compact"
-          class="mr-4"
-        />
-        <v-spacer />
+  <div class="page-shell">
+    <header class="page-header">
+      <p class="page-kicker">Inventory</p>
+      <h1 class="page-title">Medicines</h1>
+      <p class="page-subtitle">Search stock, review potency, and update availability.</p>
+    </header>
 
-        <v-dialog v-model="dialog" max-width="600px">
-          <template #activator="{ props: activatorProps }">
-            <v-btn color="primary" class="mb-2" v-bind="activatorProps">
-              New Item
-            </v-btn>
-          </template>
-          <v-card>
-            <v-card-title>
-              <span class="text-h5">{{ formTitle }}</span>
-            </v-card-title>
+    <section class="surface-panel table-panel">
+      <v-data-table
+        :headers="headers"
+        :items="medicines"
+        :search="search"
+        class="row-pointer medicine-table"
+        density="comfortable"
+      >
+        <template #top>
+          <div class="table-toolbar">
+            <v-text-field
+              v-model="search"
+              append-inner-icon="mdi-magnify"
+              label="Search medicines"
+              single-line
+              hide-details
+              density="comfortable"
+              class="search-field"
+              variant="outlined"
+            />
 
-            <v-card-text>
-              <v-container>
-                <v-form ref="form">
-                  <v-text-field
-                    v-model="editedItem.name"
-                    variant="filled"
-                    :rules="inputRules"
-                    color="deep-purple"
-                    label="Name: "
-                  />
-                  <v-text-field
-                    v-model="editedItem.bottle_code"
-                    variant="filled"
-                    :rules="codeRules"
-                    color="deep-purple"
-                    label="Bottle Code: "
-                  />
-                  <v-text-field
-                    v-model="editedItem.manufacturer"
-                    variant="filled"
-                    :rules="inputRules"
-                    color="deep-purple"
-                    label="Manufacturer: "
-                  />
-                  <v-text-field
-                    v-model="editedItem.potency"
-                    variant="filled"
-                    :rules="inputRules"
-                    color="deep-purple"
-                    label="Potency: "
-                  />
-                  <v-text-field
-                    v-model="editedItem.stock_size"
-                    variant="filled"
-                    color="deep-purple"
-                    label="Stock Size: "
-                  />
-                  <v-switch v-model="editedItem.is_in_stock" inset label="In Stock" />
-                  <v-switch v-model="editedItem.is_available" inset label="Available" />
-                </v-form>
-              </v-container>
-            </v-card-text>
-            <v-card-actions>
-              <v-spacer />
-              <v-btn color="blue-darken-1" variant="text" @click="close">Cancel</v-btn>
-              <v-btn color="blue-darken-1" variant="text" @click="save">Save</v-btn>
-            </v-card-actions>
-          </v-card>
-        </v-dialog>
-      </v-toolbar>
-    </template>
+            <v-dialog v-model="dialog" max-width="600px">
+              <template #activator="{ props: activatorProps }">
+                <v-btn color="primary" variant="flat" prepend-icon="mdi-plus" v-bind="activatorProps">
+                  New medicine
+                </v-btn>
+              </template>
+              <v-card>
+                <v-card-title>{{ formTitle }}</v-card-title>
+                <v-card-text>
+                  <v-form ref="form" class="form-stack">
+                    <v-text-field v-model="editedItem.name" :rules="inputRules" label="Name" />
+                    <v-text-field
+                      v-model="editedItem.bottle_code"
+                      :rules="codeRules"
+                      label="Bottle code"
+                    />
+                    <v-text-field
+                      v-model="editedItem.manufacturer"
+                      :rules="inputRules"
+                      label="Manufacturer"
+                    />
+                    <v-text-field
+                      v-model="editedItem.potency"
+                      :rules="inputRules"
+                      label="Potency"
+                    />
+                    <v-text-field v-model="editedItem.stock_size" label="Stock size" />
+                    <v-switch v-model="editedItem.is_in_stock" color="primary" inset label="In stock" />
+                    <v-switch
+                      v-model="editedItem.is_available"
+                      color="primary"
+                      inset
+                      label="Available"
+                    />
+                  </v-form>
+                </v-card-text>
+                <v-card-actions>
+                  <v-spacer />
+                  <v-btn variant="text" @click="close">Cancel</v-btn>
+                  <v-btn color="primary" variant="flat" @click="save">Save</v-btn>
+                </v-card-actions>
+              </v-card>
+            </v-dialog>
+          </div>
+        </template>
 
-    <template #item.name="{ item }">
-      <v-btn variant="text" @click="handleClick(item.id)">{{ item.name }}</v-btn>
-    </template>
+        <template #item.name="{ item }">
+          <button type="button" class="name-link" @click="handleClick(item.id)">
+            {{ item.name }}
+          </button>
+        </template>
 
-    <template #item.is_in_stock="{ item }">
-      <v-chip :color="item.is_in_stock ? 'green' : 'red'" variant="flat">
-        <v-icon start>
-          {{ item.is_in_stock ? 'mdi-checkbox-marked-circle' : 'mdi-cancel' }}
-        </v-icon>
-      </v-chip>
-    </template>
+        <template #item.is_in_stock="{ item }">
+          <v-chip :color="item.is_in_stock ? 'success' : 'error'" variant="tonal" size="small">
+            <v-icon start>
+              {{ item.is_in_stock ? 'mdi-checkbox-marked-circle' : 'mdi-cancel' }}
+            </v-icon>
+            {{ item.is_in_stock ? 'In stock' : 'Out' }}
+          </v-chip>
+        </template>
 
-    <template #item.actions="{ item }">
-      <v-icon size="small" class="me-2" @click="editItem(item)">mdi-pencil</v-icon>
-      <v-icon size="small" @click="deleteItem(item)">mdi-delete</v-icon>
-    </template>
+        <template #item.actions="{ item }">
+          <v-btn
+            icon="mdi-pencil-outline"
+            size="small"
+            variant="text"
+            color="primary"
+            aria-label="Edit medicine"
+            @click="editItem(item)"
+          />
+          <v-btn
+            icon="mdi-delete-outline"
+            size="small"
+            variant="text"
+            color="error"
+            aria-label="Delete medicine"
+            @click="deleteItem(item)"
+          />
+        </template>
 
-    <template #no-data>
-      <v-btn color="primary" @click="initialize">Reset</v-btn>
-    </template>
-  </v-data-table>
+        <template #no-data>
+          <div class="empty-row">
+            <p class="page-subtitle mb-3">No medicines found.</p>
+            <v-btn color="primary" variant="tonal" @click="initialize">Refresh</v-btn>
+          </div>
+        </template>
+      </v-data-table>
+    </section>
+  </div>
 </template>
 
 <script>
@@ -128,11 +140,11 @@ export default {
       ],
       headers: [
         { title: 'Name', align: 'start', sortable: false, key: 'name' },
-        { title: 'Bottle Code', key: 'bottle_code' },
+        { title: 'Bottle code', key: 'bottle_code' },
         { title: 'Manufacturer', key: 'manufacturer' },
         { title: 'Stock size', key: 'stock_size' },
         { title: 'Potency', key: 'potency' },
-        { title: 'Is in Stock', key: 'is_in_stock', sortable: true },
+        { title: 'Stock', key: 'is_in_stock', sortable: true },
         { title: 'Actions', key: 'actions', sortable: false },
       ],
       editedIndex: -1,
@@ -159,7 +171,7 @@ export default {
   },
   computed: {
     formTitle() {
-      return this.editedIndex === -1 ? 'New Item' : 'Edit Item'
+      return this.editedIndex === -1 ? 'New medicine' : 'Edit medicine'
     },
   },
   watch: {
@@ -236,8 +248,44 @@ export default {
 }
 </script>
 
-<style>
-.row-pointer > .v-table__wrapper > table > tbody > tr:hover {
+<style scoped>
+.table-panel {
+  padding: 0.75rem;
+  overflow: clip;
+}
+
+.table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.35rem 0.35rem 1rem;
+}
+
+.search-field {
+  flex: 1 1 16rem;
+  max-width: 24rem;
+}
+
+.name-link {
+  border: 0;
+  background: transparent;
+  color: var(--color-primary-strong);
+  font: inherit;
+  font-weight: 650;
   cursor: pointer;
+  padding: 0;
+}
+
+.name-link:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.empty-row {
+  padding: 1.5rem 1rem;
+  text-align: center;
 }
 </style>

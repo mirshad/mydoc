@@ -4,6 +4,30 @@ import { createVuetify } from 'vuetify'
 import { aliases, mdi } from 'vuetify/iconsets/mdi'
 
 export default createVuetify({
+  defaults: {
+    VBtn: {
+      rounded: 'lg',
+    },
+    VCard: {
+      rounded: 'lg',
+      elevation: 0,
+    },
+    VTextField: {
+      color: 'primary',
+      variant: 'filled',
+    },
+    VTextarea: {
+      color: 'primary',
+      variant: 'filled',
+    },
+    VSelect: {
+      color: 'primary',
+      variant: 'filled',
+    },
+    VChip: {
+      rounded: 'lg',
+    },
+  },
   icons: {
     defaultSet: 'mdi',
     aliases,
@@ -14,13 +38,15 @@ export default createVuetify({
     themes: {
       light: {
         colors: {
-          primary: '#1976D2',
-          secondary: '#424242',
-          accent: '#82B1FF',
-          error: '#FF5252',
-          info: '#2196F3',
-          success: '#4CAF50',
-          warning: '#FB8C00',
+          primary: '#0F766E',
+          secondary: '#3D5A52',
+          accent: '#2A9D8F',
+          error: '#C2410C',
+          info: '#0E7490',
+          success: '#15803D',
+          warning: '#B45309',
+          background: '#F4FAF7',
+          surface: '#FFFFFF',
         },
       },
     },

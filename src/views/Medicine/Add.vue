@@ -1,47 +1,33 @@
 <template>
-  <v-container>
-    <router-link :to="{ path: '/member/medicines' }">Back to Medicines list</router-link>
+  <div class="page-shell">
+    <router-link class="back-link" :to="{ path: '/member/medicines' }">
+      <v-icon icon="mdi-arrow-left" size="small" />
+      Back to medicines
+    </router-link>
 
-    <h2>Add</h2>
-    <v-form ref="form">
-      <v-text-field
-        v-model="medicine.name"
-        variant="filled"
-        :rules="inputRules"
-        color="deep-purple"
-        label="Name: "
-      />
-      <v-text-field
-        v-model="medicine.bottle_code"
-        variant="filled"
-        :rules="numberRules"
-        color="deep-purple"
-        label="Bottle Code: "
-      />
-      <v-text-field
-        v-model="medicine.manufacturer"
-        variant="filled"
-        :rules="inputRules"
-        color="deep-purple"
-        label="Manufacturer: "
-      />
-      <v-text-field
-        v-model="medicine.potency"
-        variant="filled"
-        color="deep-purple"
-        label="Potency: "
-      />
-      <v-text-field
-        v-model="medicine.used_for"
-        variant="filled"
-        color="deep-purple"
-        label="Used for: "
-      />
-      <v-switch v-model="medicine.is_in_stock" inset label="In Stock" />
+    <header class="page-header">
+      <p class="page-kicker">Inventory</p>
+      <h1 class="page-title">Add medicine</h1>
+      <p class="page-subtitle">Add a new remedy to the clinic inventory.</p>
+    </header>
 
-      <v-btn color="success" variant="flat" class="mr-4" @click="addMedicine">Add</v-btn>
-    </v-form>
-  </v-container>
+    <section class="surface-panel form-panel">
+      <v-form ref="form" class="form-stack">
+        <v-text-field v-model="medicine.name" :rules="inputRules" label="Name" />
+        <v-text-field v-model="medicine.bottle_code" :rules="numberRules" label="Bottle code" />
+        <v-text-field v-model="medicine.manufacturer" :rules="inputRules" label="Manufacturer" />
+        <v-text-field v-model="medicine.potency" label="Potency" />
+        <v-text-field v-model="medicine.used_for" label="Used for" />
+        <v-switch v-model="medicine.is_in_stock" color="primary" inset label="In stock" />
+
+        <div class="action-row">
+          <v-btn color="primary" variant="flat" size="large" @click="addMedicine">
+            Add medicine
+          </v-btn>
+        </div>
+      </v-form>
+    </section>
+  </div>
 </template>
 
 <script>
@@ -84,3 +70,10 @@ export default {
   },
 }
 </script>
+
+<style scoped>
+.form-panel {
+  max-width: 40rem;
+  padding: clamp(1.1rem, 2.5vw, 1.6rem);
+}
+</style>

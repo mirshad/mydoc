@@ -1,6 +1,12 @@
 <template>
-  <div class="about">
-    <h1>This is an about page</h1>
+  <div class="page-shell">
+    <header class="page-header">
+      <p class="page-kicker">About</p>
+      <h1 class="page-title">My Doc</h1>
+      <p class="page-subtitle">
+        A clinic workspace for managing homeopathic medicines, patient records, and visit history.
+      </p>
+    </header>
   </div>
 </template>
 

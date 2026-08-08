@@ -14,8 +14,8 @@ export default defineConfig({
       manifest: {
         name: 'My Homeo Doctor',
         short_name: 'mydoc',
-        theme_color: '#4DBA87',
-        background_color: '#ffffff',
+        theme_color: '#0F766E',
+        background_color: '#F4FAF7',
         display: 'standalone',
         start_url: '/',
         icons: [

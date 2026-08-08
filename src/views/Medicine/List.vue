@@ -5,28 +5,30 @@
     :search="search"
     class="elevation-1 row-pointer"
   >
-    <template v-slot:top>
+    <template #top>
       <v-toolbar flat>
         <v-toolbar-title>Medicines</v-toolbar-title>
-        <v-divider class="mx-4" inset vertical></v-divider>
+        <v-divider class="mx-4" inset vertical />
         <v-text-field
           v-model="search"
-          append-icon="mdi-magnify"
+          append-inner-icon="mdi-magnify"
           label="Search"
           single-line
           hide-details
-        ></v-text-field>
-        <v-spacer></v-spacer>
+          density="compact"
+          class="mr-4"
+        />
+        <v-spacer />
 
         <v-dialog v-model="dialog" max-width="600px">
-          <template v-slot:activator="{ on, attrs }">
-            <v-btn color="primary" dark class="mb-2" v-bind="attrs" v-on="on">
+          <template #activator="{ props: activatorProps }">
+            <v-btn color="primary" class="mb-2" v-bind="activatorProps">
               New Item
             </v-btn>
           </template>
           <v-card>
             <v-card-title>
-              <span class="headline">{{ formTitle }}</span>
+              <span class="text-h5">{{ formTitle }}</span>
             </v-card-title>
 
             <v-card-text>
@@ -34,336 +36,208 @@
                 <v-form ref="form">
                   <v-text-field
                     v-model="editedItem.name"
-                    filled
+                    variant="filled"
                     :rules="inputRules"
                     color="deep-purple"
                     label="Name: "
-                  ></v-text-field>
+                  />
                   <v-text-field
                     v-model="editedItem.bottle_code"
-                    filled
+                    variant="filled"
                     :rules="codeRules"
                     color="deep-purple"
                     label="Bottle Code: "
-                  ></v-text-field>
+                  />
                   <v-text-field
                     v-model="editedItem.manufacturer"
-                    filled
+                    variant="filled"
                     :rules="inputRules"
                     color="deep-purple"
                     label="Manufacturer: "
-                  ></v-text-field>
+                  />
                   <v-text-field
                     v-model="editedItem.potency"
-                    filled
+                    variant="filled"
                     :rules="inputRules"
                     color="deep-purple"
                     label="Potency: "
-                  ></v-text-field>
+                  />
                   <v-text-field
                     v-model="editedItem.stock_size"
-                    filled
+                    variant="filled"
                     color="deep-purple"
                     label="Stock Size: "
-                  ></v-text-field>
-                  <v-switch
-                    v-model="editedItem.is_in_stock"
-                    inset
-                    :label="`In Stock`"
-                  ></v-switch>
-                  <v-switch
-                    v-model="editedItem.is_available"
-                    inset
-                    :label="`In Available`"
-                  ></v-switch>
+                  />
+                  <v-switch v-model="editedItem.is_in_stock" inset label="In Stock" />
+                  <v-switch v-model="editedItem.is_available" inset label="Available" />
                 </v-form>
               </v-container>
             </v-card-text>
             <v-card-actions>
-              <v-spacer></v-spacer>
-              <v-btn color="blue darken-1" text @click="close">
-                Cancel
-              </v-btn>
-              <v-btn color="blue darken-1" text @click="save">
-                Save
-              </v-btn>
-            </v-card-actions>
-          </v-card>
-        </v-dialog>
-        <v-dialog v-model="dialogDelete" max-width="500px">
-          <v-card>
-            <v-card-title class="headline"
-              >Are you sure you want to delete this item?</v-card-title
-            >
-            <v-card-actions>
-              <v-spacer></v-spacer>
-              <v-btn color="blue darken-1" text @click="closeDelete"
-                >Cancel</v-btn
-              >
-              <v-btn color="blue darken-1" text @click="deleteItem">OK</v-btn>
-              <v-spacer></v-spacer>
+              <v-spacer />
+              <v-btn color="blue-darken-1" variant="text" @click="close">Cancel</v-btn>
+              <v-btn color="blue-darken-1" variant="text" @click="save">Save</v-btn>
             </v-card-actions>
           </v-card>
         </v-dialog>
       </v-toolbar>
     </template>
-    <template v-slot:item.name="{ item }">
-      <v-btn @click="handleClick(item.id)"> {{item.name}}</v-btn>
+
+    <template #item.name="{ item }">
+      <v-btn variant="text" @click="handleClick(item.id)">{{ item.name }}</v-btn>
     </template>
-    <template v-slot:item.is_in_stock="{ item }">
-      <v-chip :class="`${item.is_in_stock ? 'green' : 'red'} white--text`">
-        <v-icon white icon>
-          {{ item.is_in_stock ? "mdi-checkbox-marked-circle" : "mdi-cancel" }}
+
+    <template #item.is_in_stock="{ item }">
+      <v-chip :color="item.is_in_stock ? 'green' : 'red'" variant="flat">
+        <v-icon start>
+          {{ item.is_in_stock ? 'mdi-checkbox-marked-circle' : 'mdi-cancel' }}
         </v-icon>
       </v-chip>
     </template>
-    <template v-slot:item.actions="{ item }">
-      <v-icon small class="mr-2" @click="editItem(item)">
-        mdi-pencil
-      </v-icon>
-      <v-icon small @click="deleteItem(item)">
-        mdi-delete
-      </v-icon>
+
+    <template #item.actions="{ item }">
+      <v-icon size="small" class="me-2" @click="editItem(item)">mdi-pencil</v-icon>
+      <v-icon size="small" @click="deleteItem(item)">mdi-delete</v-icon>
     </template>
-    <template v-slot:no-data>
-      <v-btn color="primary" @click="initialize">
-        Reset
-      </v-btn>
+
+    <template #no-data>
+      <v-btn color="primary" @click="initialize">Reset</v-btn>
     </template>
   </v-data-table>
 </template>
 
 <script>
-import axios from "axios";
-import router from "../../router";
+import api from '@/services/api'
 
 export default {
-  data: function() {
+  name: 'MedicineList',
+  data() {
     return {
-      search: "",
+      search: '',
       medicines: [],
-      searchKey: "",
       dialog: false,
-      dialogDelete: false,
       inputRules: [
         (value) => !!value || 'Required.',
-        (v) => v.length >= 3 || "Minimum Length is 3 characters",
+        (v) => (v && v.length >= 3) || 'Minimum Length is 3 characters',
       ],
       codeRules: [
         (value) => !!value || 'Required.',
-        (v) => v.length >= 2 && v.length < 5 || "Minimum Length is 2 and Max 5 characters",
-      ],
-      numberRules: [
-        (v) => Number.isInteger(parseInt(v)) || "Enter integer values",
-        (v) => parseInt(v) > 0 || "Enter value greaater than 0",
+        (v) =>
+          (v && v.length >= 2 && v.length < 5) ||
+          'Minimum Length is 2 and Max 5 characters',
       ],
       headers: [
-        {
-          text: "Name",
-          align: "start",
-          sortable: false,
-          value: "name",
-        },
-        
-        { text: "Bottle Code", value: "bottle_code" },
-        { text: "Manufacturer", value: "manufacturer" },
-        { text: "Stock size", value: "stock_size"},
-        { text: "Potency", value: "potency" },
-        { text: "Is in Stock", value: "is_in_stock",
-          sortable: true, },
-        { text: "Actions", value: "actions", sortable: false },
+        { title: 'Name', align: 'start', sortable: false, key: 'name' },
+        { title: 'Bottle Code', key: 'bottle_code' },
+        { title: 'Manufacturer', key: 'manufacturer' },
+        { title: 'Stock size', key: 'stock_size' },
+        { title: 'Potency', key: 'potency' },
+        { title: 'Is in Stock', key: 'is_in_stock', sortable: true },
+        { title: 'Actions', key: 'actions', sortable: false },
       ],
       editedIndex: -1,
       editedItem: {
-        name: "",
-        bottle_code: "",
-        manufacturer: "SBL",
+        name: '',
+        bottle_code: '',
+        manufacturer: 'SBL',
         is_in_stock: true,
         is_available: true,
-        stock_size: "30 ml",
+        stock_size: '30 ml',
         potency: 0,
         id: 0,
       },
       defaultItem: {
-        name: "",
-        bottle_code: 0,
-        manufacturer: "SBL",
+        name: '',
+        bottle_code: '',
+        manufacturer: 'SBL',
         is_in_stock: false,
         is_available: true,
-        stock_size: "30 ml", 
-        potency: 200
+        stock_size: '30 ml',
+        potency: 200,
       },
-    };
+    }
   },
   computed: {
-    filteredmedicines: function() {
-      var self = this;
-      //console.log();
-      return self.medicines.filter(function(medicine) {
-        return medicine.name.indexOf(self.searchKey) !== -1;
-      });
-    },
     formTitle() {
-      return this.editedIndex === -1 ? "New Item" : "Edit Item";
-    },
-  },
-  methods: {
-    add: function() {
-      router.push({ name: "md-add" });
-    },
-
-    handleClick: function(id) {
-      router.push({ name: "md-view", params: { mid: id } });
-    },
-    initialize: function() {
-      var self = this;
-      axios
-        .get("/medicines/list", {
-          headers: {
-            Authorization: `Bearer ${window.localStorage.getItem("token")}`,
-          },
-      })
-        .then(function(response) {
-          // handle success
-          //console.log(response);
-          self.medicines = response.data;
-        })
-        .catch(function(error) {
-          // handle error
-          console.log(error);
-        })
-        .then(function() {
-          // always executed
-        });
-    },
-    toggle: function(id) {
-      router.push({ name: "md-view", params: { mid: id } });
-    },
-
-    editItem(item) {
-      this.editedIndex = this.medicines.indexOf(item);
-      this.editedItem = Object.assign({}, item);
-      this.dialog = true;
-    },
-
-    deleteItemConfirm() {
-      this.desserts.splice(this.editedIndex, 1);
-      this.closeDelete();
-    },
-
-    close() {
-      this.dialog = false;
-      this.$nextTick(() => {
-        this.editedItem = Object.assign({}, this.defaultItem);
-        this.editedIndex = -1;
-      });
-    },
-
-    closeDelete() {
-      this.dialogDelete = false;
-      this.$nextTick(() => {
-        this.editedItem = Object.assign({}, this.defaultItem);
-        this.editedIndex = -1;
-      });
-    },
-
-    save() {
-      if (this.editedIndex > -1) {
-        Object.assign(this.medicines[this.editedIndex], this.editedItem);
-        this.UpdateMedicine();
-      } else {
-        //this.medicines.push(this.editedItem);
-        this.AddMedicine();
-      }
-      //this.close();
-    },
-
-    UpdateMedicine: function() {
-      var self = this;
-      axios
-        .post("/medicines/edit", self.editedItem, {
-          headers: {
-            Authorization: `Bearer ${window.localStorage.getItem("token")}`,
-          },
-      })
-        .then(function(response) {
-          // handle success
-          //console.log(response);
-          self.dialog = false;
-        })
-        .catch(function(error) {
-          // handle error
-          
-              console.log(error);
-           
-        })
-        .then(function() {
-          // always executed
-        });
-    },
-    AddMedicine: function() {
-      if (this.$refs.form.validate()) {
-        var self = this;
-        axios
-          .post("/medicines/add", self.editedItem, {
-          headers: {
-            Authorization: `Bearer ${window.localStorage.getItem("token")}`,
-          },
-      })
-          .then(function(response) {
-            // handle success
-            //console.log(response);
-            self.initialize();
-            self.dialog = false;
-          })
-          .catch(function(error) {
-            // handle error
-           
-              console.log(error);
-            
-          })
-          .then(function() {
-            // always executed
-          });
-      }
-    },
-    deleteItem: function(id) {
-      console.log(id);
-      var self = this;
-      if (confirm("Do you want to delete?")) {
-        axios
-          .get("/medicines/delete/" + id.id)
-          .then(function(response) {
-            // handle success
-            //console.log(response);
-            self.initialize();
-          })
-          .catch(function(error) {
-            // handle error
-            console.log(error);
-          })
-          .then(function() {
-            // always executed
-          });
-      }
+      return this.editedIndex === -1 ? 'New Item' : 'Edit Item'
     },
   },
   watch: {
     dialog(val) {
-      val || this.close();
-    },
-    dialogDelete(val) {
-      val || this.closeDelete();
+      val || this.close()
     },
   },
   created() {
-    this.initialize();
+    this.initialize()
   },
-};
+  methods: {
+    handleClick(id) {
+      this.$router.push({ name: 'md-view', params: { mid: id } })
+    },
+    async initialize() {
+      try {
+        const response = await api.get('/medicines/list')
+        this.medicines = response.data
+      } catch (error) {
+        console.error(error)
+      }
+    },
+    editItem(item) {
+      this.editedIndex = this.medicines.indexOf(item)
+      this.editedItem = Object.assign({}, item)
+      this.dialog = true
+    },
+    close() {
+      this.dialog = false
+      this.$nextTick(() => {
+        this.editedItem = Object.assign({}, this.defaultItem)
+        this.editedIndex = -1
+      })
+    },
+    save() {
+      if (this.editedIndex > -1) {
+        Object.assign(this.medicines[this.editedIndex], this.editedItem)
+        this.updateMedicine()
+      } else {
+        this.addMedicine()
+      }
+    },
+    async updateMedicine() {
+      try {
+        await api.post('/medicines/edit', this.editedItem)
+        this.dialog = false
+      } catch (error) {
+        console.error(error)
+      }
+    },
+    async addMedicine() {
+      const { valid } = await this.$refs.form.validate()
+      if (!valid) return
+
+      try {
+        await api.post('/medicines/add', this.editedItem)
+        await this.initialize()
+        this.dialog = false
+      } catch (error) {
+        console.error(error)
+      }
+    },
+    async deleteItem(item) {
+      if (!window.confirm('Do you want to delete?')) return
+
+      try {
+        await api.get(`/medicines/delete/${item.id}`)
+        await this.initialize()
+      } catch (error) {
+        console.error(error)
+      }
+    },
+  },
+}
 </script>
 
 <style>
-.row-pointer>.v-data-table__wrapper>table>tbody>tr:hover {  
-cursor: pointer;
+.row-pointer > .v-table__wrapper > table > tbody > tr:hover {
+  cursor: pointer;
 }
 </style>

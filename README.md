@@ -1,24 +1,35 @@
 # mydoc
 
+Vue 3 + Vuetify clinic app for managing medicines and patients.
+
 ## Project setup
+
 ```
-yarn install
+npm install
 ```
 
 ### Compiles and hot-reloads for development
+
 ```
-yarn serve
+npm run serve
 ```
 
 ### Compiles and minifies for production
+
 ```
-yarn build
+npm run build
 ```
 
-### Lints and fixes files
+### Production server
+
 ```
-yarn lint
+npm start
 ```
 
-### Customize configuration
-See [Configuration Reference](https://cli.vuejs.org/config/).
+### Environment
+
+Copy or edit `.env`:
+
+```
+VITE_API_BASE_URL=https://api.thewebappdev.com
+```

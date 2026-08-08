@@ -69,12 +69,12 @@ function initSchema() {
       FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE
     );
 
-    CREATE TABLE IF NOT EXISTS patient_medicines (
-      patient_id INTEGER NOT NULL,
+    CREATE TABLE IF NOT EXISTS visit_medicines (
+      ph_id INTEGER NOT NULL,
       medicine_id INTEGER NOT NULL,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      PRIMARY KEY (patient_id, medicine_id),
-      FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
+      PRIMARY KEY (ph_id, medicine_id),
+      FOREIGN KEY (ph_id) REFERENCES patient_history(ph_id) ON DELETE CASCADE,
       FOREIGN KEY (medicine_id) REFERENCES medicines(id) ON DELETE CASCADE
     );
   `)
@@ -135,16 +135,25 @@ function seedIfEmpty() {
         'Y'
       )
 
-    db.prepare(
-      `INSERT INTO patient_history
-        (patient_id, date_of_visit, ailment_details, patient_response)
-       VALUES (?, ?, ?, ?)`
-    ).run(
-      result.lastInsertRowid,
-      new Date().toISOString().substr(0, 10),
-      'Mild headache and fatigue',
-      'Feeling better after rest'
-    )
+    const history = db
+      .prepare(
+        `INSERT INTO patient_history
+          (patient_id, date_of_visit, ailment_details, patient_response)
+         VALUES (?, ?, ?, ?)`
+      )
+      .run(
+        result.lastInsertRowid,
+        new Date().toISOString().substr(0, 10),
+        'Mild headache and fatigue',
+        'Feeling better after rest'
+      )
+
+    const firstMedicine = db.prepare('SELECT id FROM medicines ORDER BY id LIMIT 1').get()
+    if (firstMedicine) {
+      db.prepare(
+        `INSERT OR IGNORE INTO visit_medicines (ph_id, medicine_id) VALUES (?, ?)`
+      ).run(history.lastInsertRowid, firstMedicine.id)
+    }
   }
 }
 

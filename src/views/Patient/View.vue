@@ -13,7 +13,7 @@
     <v-card class="mt-4">
       <v-card-title>Patient History</v-card-title>
       <v-card-text>
-        <v-dialog v-model="dialog" max-width="500px">
+        <v-dialog v-model="dialog" max-width="600px">
           <template #activator="{ props: activatorProps }">
             <v-btn color="primary" class="mb-2" v-bind="activatorProps" @click="addItem">
               Add Visit
@@ -64,6 +64,60 @@
                   color="deep-purple"
                   label="Response: "
                 />
+
+                <v-select
+                  v-model="medicineToAdd"
+                  :items="availableMedicines"
+                  item-title="label"
+                  item-value="id"
+                  label="Medicine Prescribed"
+                  variant="filled"
+                  color="deep-purple"
+                  :loading="loadingMedicines"
+                  :disabled="loadingMedicines"
+                  clearable
+                  hide-details="auto"
+                  no-data-text="No more medicines to select"
+                  @update:model-value="onMedicineSelected"
+                />
+
+                <div
+                  v-if="editedIndex < 0 && previousVisitMedicines.length"
+                  class="d-flex align-center flex-wrap ga-2 mt-2 mb-1"
+                >
+                  <v-btn
+                    size="small"
+                    variant="tonal"
+                    color="deep-purple"
+                    prepend-icon="mdi-content-copy"
+                    @click="continuePreviousMedicines"
+                  >
+                    Continue previous visit medicines
+                  </v-btn>
+                  <span class="text-caption text-medium-emphasis">
+                    {{ previousVisitMedicines.length }} medicine(s) from last visit
+                  </span>
+                </div>
+
+                <div
+                  v-if="newVisit.prescribed_medicines.length"
+                  class="selected-medicines mt-2 mb-2"
+                >
+                  <v-chip
+                    v-for="medicine in newVisit.prescribed_medicines"
+                    :key="medicine.id"
+                    class="ma-1"
+                    color="deep-purple"
+                    variant="tonal"
+                    closable
+                    @click:close="removeMedicine(medicine.id)"
+                  >
+                    {{ medicineLabel(medicine) }}
+                  </v-chip>
+                </div>
+                <div v-else class="text-medium-emphasis text-body-2 mt-2 mb-2">
+                  No medicines prescribed for this visit yet.
+                </div>
               </v-form>
             </v-card-text>
 
@@ -94,6 +148,23 @@
           <template #item.date_of_visit="{ item }">
             <span>{{ formatDate(item.date_of_visit) }}</span>
           </template>
+          <template #item.prescribed_medicines="{ item }">
+            <span v-if="!(item.prescribed_medicines || []).length" class="text-medium-emphasis">
+              —
+            </span>
+            <div v-else class="d-flex flex-wrap">
+              <v-chip
+                v-for="medicine in item.prescribed_medicines"
+                :key="medicine.id"
+                class="ma-1"
+                size="small"
+                color="deep-purple"
+                variant="tonal"
+              >
+                {{ medicine.name }}
+              </v-chip>
+            </div>
+          </template>
           <template #item.actions="{ item }">
             <v-icon size="small" class="me-2" @click="editItem(item)">mdi-eye</v-icon>
           </template>
@@ -118,6 +189,17 @@ function toDateInputValue(value) {
   return date.toISOString().substr(0, 10)
 }
 
+function emptyVisit(patientId) {
+  return {
+    patient_id: patientId,
+    date_of_visit: new Date().toISOString().substr(0, 10),
+    ailment_details: '',
+    patient_response: '',
+    prescribed_medicines: [],
+    id: 0,
+  }
+}
+
 export default {
   name: 'PatientView',
   data() {
@@ -125,49 +207,105 @@ export default {
       patient: {},
       menu: false,
       editedIndex: -1,
+      medicineToAdd: null,
+      medicines: [],
+      loadingMedicines: false,
       headers: [
         { title: 'Date', align: 'start', sortable: false, key: 'date_of_visit' },
         { title: 'Ailment Details', key: 'ailment_details' },
         { title: 'Patient Response', key: 'patient_response' },
+        { title: 'Medicines', key: 'prescribed_medicines', sortable: false },
         { title: 'Actions', key: 'actions', sortable: false },
       ],
       dialog: false,
-      newVisit: {
-        patient_id: this.$route.params.pid,
-        date_of_visit: new Date().toISOString().substr(0, 10),
-        ailment_details: '',
-        patient_response: '',
-        medicines: [
-          {
-            med_id: 0,
-            duration: 0,
-            mode: '',
-          },
-        ],
-        id: 0,
-      },
-      defaultItem: {
-        patient_id: this.$route.params.pid,
-        date_of_visit: new Date().toISOString().substr(0, 10),
-        ailment_details: '',
-        patient_response: '',
-        id: 0,
-      },
+      newVisit: emptyVisit(this.$route.params.pid),
       textRules: [
         (v) => (v && String(v).length > 5) || 'Enter Ailment description (min 5 Characters)',
       ],
     }
   },
+  computed: {
+    selectedMedicineIds() {
+      return new Set((this.newVisit.prescribed_medicines || []).map((medicine) => medicine.id))
+    },
+    availableMedicines() {
+      return (this.medicines || [])
+        .filter((medicine) => !this.selectedMedicineIds.has(medicine.id))
+        .map((medicine) => ({
+          id: medicine.id,
+          label: this.medicineLabel(medicine),
+        }))
+    },
+    previousVisitMedicines() {
+      const history = this.patient.patientHistory || []
+      if (!history.length) return []
+      return [...(history[0].prescribed_medicines || [])]
+    },
+  },
   mounted() {
+    this.loadMedicines()
     this.loadPatient(this.$route.params.pid)
   },
   methods: {
     formatDate(value) {
       return toDateInputValue(value)
     },
+    medicineLabel(medicine) {
+      const parts = [medicine.name]
+      if (medicine.potency) parts.push(String(medicine.potency))
+      if (medicine.bottle_code) parts.push(`(${medicine.bottle_code})`)
+      return parts.join(' ')
+    },
     onDateSelect(value) {
       this.newVisit.date_of_visit = toDateInputValue(value)
       this.menu = false
+    },
+    onMedicineSelected(medicineId) {
+      if (!medicineId) return
+
+      const medicine = this.medicines.find((item) => item.id === medicineId)
+      if (!medicine) {
+        this.medicineToAdd = null
+        return
+      }
+
+      if (!this.selectedMedicineIds.has(medicine.id)) {
+        this.newVisit.prescribed_medicines.push({
+          id: medicine.id,
+          name: medicine.name,
+          bottle_code: medicine.bottle_code,
+          manufacturer: medicine.manufacturer,
+          potency: medicine.potency,
+        })
+      }
+
+      this.$nextTick(() => {
+        this.medicineToAdd = null
+      })
+    },
+    removeMedicine(medicineId) {
+      this.newVisit.prescribed_medicines = this.newVisit.prescribed_medicines.filter(
+        (medicine) => medicine.id !== medicineId
+      )
+    },
+    continuePreviousMedicines() {
+      const currentIds = this.selectedMedicineIds
+      for (const medicine of this.previousVisitMedicines) {
+        if (!currentIds.has(medicine.id)) {
+          this.newVisit.prescribed_medicines.push({ ...medicine })
+        }
+      }
+    },
+    async loadMedicines() {
+      this.loadingMedicines = true
+      try {
+        const response = await api.get('/medicines/list')
+        this.medicines = response.data || []
+      } catch (error) {
+        console.error(error)
+      } finally {
+        this.loadingMedicines = false
+      }
     },
     async loadPatient(patientId) {
       try {
@@ -208,15 +346,19 @@ export default {
     },
     editItem(item) {
       this.editedIndex = (this.patient.patientHistory || []).indexOf(item)
-      this.newVisit = Object.assign({}, item)
-      this.newVisit.id = item.ph_id
-      this.newVisit.date_of_visit = toDateInputValue(item.date_of_visit)
+      this.medicineToAdd = null
+      this.newVisit = {
+        ...item,
+        id: item.ph_id,
+        date_of_visit: toDateInputValue(item.date_of_visit),
+        prescribed_medicines: [...(item.prescribed_medicines || [])],
+      }
       this.dialog = true
     },
     addItem() {
       this.editedIndex = -1
-      this.newVisit = Object.assign({}, this.defaultItem)
-      this.newVisit.date_of_visit = new Date().toISOString().substr(0, 10)
+      this.medicineToAdd = null
+      this.newVisit = emptyVisit(this.$route.params.pid)
     },
   },
 }

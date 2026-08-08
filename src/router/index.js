@@ -1,64 +1,108 @@
-import Vue from 'vue'
-import VueRouter from 'vue-router'
-import About from '../views/About.vue'
-import Home from '../views/Home.vue'
-import Member from '../views/Member.vue'
-import MedicineList from '../views/Medicine/List.vue'
-import MedicineView from '../views/Medicine/View.vue'
-import MedicineAdd from '../views/Medicine/Add'
-import MedicineEdit from '../views/Medicine/Edit'
+import { createRouter, createWebHistory } from 'vue-router'
+import { isAuthenticated } from '@/services/auth'
+import About from '@/views/About.vue'
+import Home from '@/views/Home.vue'
+import Member from '@/views/Member.vue'
+import MedicineList from '@/views/Medicine/List.vue'
+import MedicineView from '@/views/Medicine/View.vue'
+import MedicineAdd from '@/views/Medicine/Add.vue'
+import MedicineEdit from '@/views/Medicine/Edit.vue'
+import PatientList from '@/views/Patient/List.vue'
+import PatientView from '@/views/Patient/View.vue'
+import PatientAdd from '@/views/Patient/Add.vue'
+import PatientEdit from '@/views/Patient/Edit.vue'
+import NotFoundPage from '@/views/NotFoundPage.vue'
 
-import PatientList from '../views/Patient/List.vue'
-import PatientView from '../views/Patient/View.vue'
-import PatientAdd from '../views/Patient/Add'
-import PatientEdit from '../views/Patient/Edit'
-import NotFoundPage from  '../views/NotFoundPage.vue'
-
-Vue.use(VueRouter)
-
-const routes= [
-  { path: "/", component: Home, name: 'login' },
-  { path: "/about", component: About },
-  { path: "/member/", component: Member, name: 'member' },
-  { path: "/member/medicines/", component: MedicineList, name: "md-list" },
-  { path: "/member/medicines/:mid/view", component: MedicineView, name: "md-view" },
-  { path: "/member/medicines/add", component: MedicineAdd, name: "md-add" },
+const routes = [
   {
-    path: "/member/medicines/:mid/edit",
+    path: '/',
+    component: Home,
+    name: 'login',
+    meta: { guest: true },
+  },
+  {
+    path: '/about',
+    component: About,
+    name: 'about',
+  },
+  {
+    path: '/member/',
+    component: Member,
+    name: 'member',
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/member/medicines/',
+    component: MedicineList,
+    name: 'md-list',
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/member/medicines/:mid/view',
+    component: MedicineView,
+    name: 'md-view',
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/member/medicines/add',
+    component: MedicineAdd,
+    name: 'md-add',
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/member/medicines/:mid/edit',
     component: MedicineEdit,
-    name: "md-edit",
+    name: 'md-edit',
+    meta: { requiresAuth: true },
   },
-  { path: "/member/patient/", component: PatientList, name: "pt-list" },
-  { path: "/member/patient/:pid/view", component: PatientView, name: "pt-view" },
-  { path: "/member/patient/add", component: PatientAdd, name: "pt-add" },
   {
-    path: "/member/patient/:pid/edit",
+    path: '/member/patient/',
+    component: PatientList,
+    name: 'pt-list',
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/member/patient/:pid/view',
+    component: PatientView,
+    name: 'pt-view',
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/member/patient/add',
+    component: PatientAdd,
+    name: 'pt-add',
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/member/patient/:pid/edit',
     component: PatientEdit,
-    name: "pt-edit",
+    name: 'pt-edit',
+    meta: { requiresAuth: true },
   },
   {
-    path: "*",
-    component: NotFoundPage
-  }
+    path: '/:pathMatch(.*)*',
+    component: NotFoundPage,
+    name: 'not-found',
+  },
 ]
 
-const router = new VueRouter({
-  mode: 'history',
-  base: process.env.BASE_URL,
-  routes
-});
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes,
+})
 
-/*router.beforeResolve((to, from, next) => {
-  if (to.name) {
-      
+router.beforeEach((to) => {
+  const loggedIn = isAuthenticated()
+
+  if (to.meta.requiresAuth && !loggedIn) {
+    return { name: 'login', query: { redirect: to.fullPath } }
   }
-  next()
-});
 
-router.afterEach(() => {
-  
-});*/
+  if (to.meta.guest && loggedIn && to.name === 'login') {
+    return { name: 'member' }
+  }
 
-
+  return true
+})
 
 export default router

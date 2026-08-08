@@ -1,83 +1,52 @@
 <template>
   <v-app>
-    <v-app-bar
-      app
-      color="primary"
-      dark
-    >
-      <div class="d-flex align-center">
-        <router-link  :to="{name: 'member'}">
-        <v-img
-          alt="Vuetify Logo"
-          class="shrink mr-2"
-          contain
-          src="https://cdn.vuetifyjs.com/images/logos/vuetify-logo-dark.png"
-          transition="scale-transition"
-          width="40"
-        />
+    <v-app-bar color="primary" density="comfortable">
+      <template #prepend>
+        <router-link :to="{ name: loggedIn ? 'member' : 'login' }" class="d-flex align-center text-decoration-none">
+          <v-img
+            alt="MyDoc"
+            class="shrink mr-2"
+            contain
+            src="https://cdn.vuetifyjs.com/images/logos/vuetify-logo-dark.png"
+            transition="scale-transition"
+            width="40"
+          />
+          <span class="text-white text-h6 hidden-sm-and-down">My Doc</span>
         </router-link>
-        <span
-          alt="MyDoc"
-          class="shrink mt-1 hidden-sm-and-down"
-          
-          width="100"
-        >My Doc</span>
-      </div>
+      </template>
 
-      <v-spacer></v-spacer>
-      <v-btn v-if="loggedIn"
-      @click="logout"
-      icon
-      >
-        <v-icon
-        
-        white
-        icon>
+      <v-spacer />
 
-                mdi-export
-        </v-icon>
-      </v-btn>
-     
+      <v-btn v-if="loggedIn" icon="mdi-logout" variant="text" aria-label="Logout" @click="logout" />
     </v-app-bar>
 
     <v-main>
       <v-container>
-      <router-view @loggedIn=setAuthenticated />
-    </v-container>
-      
+        <router-view />
+      </v-container>
     </v-main>
   </v-app>
 </template>
 
 <script>
+import { useAuth } from '@/services/auth'
+import { useRouter } from 'vue-router'
 
 export default {
   name: 'App',
-  computed: {
-    isloggedIn: function() {
-      return window.localStorage.getItem("clientId") != null;
-      
+  setup() {
+    const auth = useAuth()
+    const router = useRouter()
+
+    function logout() {
+      auth.clearSession()
+      router.push({ name: 'login' })
+    }
+
+    return {
+      loggedIn: auth.isAuthenticated,
+      logout,
     }
   },
-  methods: {
-    logout: function() {
-       window.localStorage.removeItem("clientId");
-        window.localStorage.removeItem("token");
-        this.loggedIn = false;
-        this.$router.push('/');
-    },
-    setAuthenticated(status) {
-      this.loggedIn = status;
-    }
-  },
-  mounted() {
-    this.loggedIn = window.localStorage.getItem("clientId") != null ? true : false;
-    if(!this.loggedIn) {
-      this.$router.replace({ name: "login" });
-    }
-  },
-  data: () => ({
-    loggedIn: false
-  }),
-};
+}
 </script>

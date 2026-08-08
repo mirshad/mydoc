@@ -1,104 +1,84 @@
 <template>
   <v-container>
-    <v-form >
-           
+    <v-form @submit.prevent="loginUser">
       <v-text-field
         v-model="login.name"
-        filled
+        variant="filled"
         color="deep-purple"
         label="Email Id"
-      ></v-text-field>
+        autocomplete="username"
+      />
       <v-text-field
         v-model="login.password"
-        filled
+        variant="filled"
         color="deep-purple"
         label="Password"
-        style="min-height: 96px"
         type="password"
-      ></v-text-field>
+        autocomplete="current-password"
+      />
 
-      <v-btn
-      depressed
-      color="success"
-      class="mr-4"
-      @click="loginUser"
-    >Login</v-btn>
+      <v-btn type="submit" color="success" variant="flat" class="mr-4" :loading="progressBar">
+        Login
+      </v-btn>
     </v-form>
-    <v-progress-circular
-     v-show="progressBar"
-      indeterminate
-      color="red"
-      top
-      center
-    ></v-progress-circular>
   </v-container>
 </template>
 
 <script>
-// @ is an alias to /src
-import axios from "axios";
-import router from "../router";
+import api from '@/services/api'
+import { setSession } from '@/services/auth'
 
 export default {
-  name: "Home",
+  name: 'Home',
   data() {
     return {
       login: {
-        name: "",
-        password: "",
+        name: '',
+        password: '',
       },
-      progressBar: false
-    };
-  },
-  mounted() {
-    if(window.localStorage.getItem("clientId") != null)
-      this.$router.replace({ name: "member" });
+      progressBar: false,
+    }
   },
   methods: {
-    loginUser: function () {
-      this.progressBar = true;
-      var login = this.login;
-      var self = this;
-      axios
-        .post("login", {
-          UserName: login.name,
-          Password: login.password,
+    async loginUser() {
+      this.progressBar = true
+      try {
+        const loginResponse = await api.post('login', {
+          UserName: this.login.name,
+          Password: this.login.password,
         })
-        .then(function (response) {
-          if (response.data) {
-            axios
-              .post("token", {
-                ClientId: response.data.clientId,
-                ClientSecret: response.data.clientSecret,
-              })
-              .then(function (response) {
-                if (response.data) {
-                  window.localStorage.setItem(
-                    "clientId",
-                    response.data.client_id
-                  );
-                  window.localStorage.setItem(
-                    "token",
-                    response.data.access_token
-                  );
-                  //this.progressBar = false;
-                  self.$emit("loggedIn", true);
-                  self.$router.replace({ name: "member" });
-                }
-              })
-              .catch(function (error) {
-                alert(error.message);
-                console.log(error);
-              });
-          }
+
+        if (!loginResponse.data) {
+          throw new Error('Login failed')
+        }
+
+        const tokenResponse = await api.post('token', {
+          ClientId: loginResponse.data.clientId,
+          ClientSecret: loginResponse.data.clientSecret,
         })
-        .catch(function (error, ) {
-          
-          self.progressBar = false;
-          alert(error.response.data); 
-          console.log(error);
-        });
+
+        if (!tokenResponse.data) {
+          throw new Error('Token request failed')
+        }
+
+        setSession({
+          clientId: tokenResponse.data.client_id,
+          token: tokenResponse.data.access_token,
+        })
+
+        const redirect = this.$route.query.redirect || { name: 'member' }
+        await this.$router.replace(redirect)
+      } catch (error) {
+        const message =
+          error.response?.data ||
+          error.message ||
+          'Unable to login. Please try again.'
+        window.alert(typeof message === 'string' ? message : 'Unable to login.')
+        console.error(error)
+      } finally {
+        this.progressBar = false
+      }
     },
   },
-};
+}
 </script>

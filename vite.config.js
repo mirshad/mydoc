@@ -51,7 +51,14 @@ export default defineConfig({
     },
   },
   server: {
-    port: 8080,
+    port: 5173,
     host: true,
+    proxy: {
+      '/login': 'http://localhost:8080',
+      '/token': 'http://localhost:8080',
+      '/medicines': 'http://localhost:8080',
+      '/patient': 'http://localhost:8080',
+      '/api': 'http://localhost:8080',
+    },
   },
 })

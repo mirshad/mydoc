@@ -1,7 +1,8 @@
 .DS_Store
 node_modules
 /dist
-
+/data/*.sqlite
+/data/*.sqlite-*
 
 # local env files
 .env.local

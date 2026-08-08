@@ -43,7 +43,7 @@ export default {
     async loginUser() {
       this.progressBar = true
       try {
-        const loginResponse = await api.post('login', {
+        const loginResponse = await api.post('/login', {
           UserName: this.login.name,
           Password: this.login.password,
         })
@@ -52,7 +52,7 @@ export default {
           throw new Error('Login failed')
         }
 
-        const tokenResponse = await api.post('token', {
+        const tokenResponse = await api.post('/token', {
           ClientId: loginResponse.data.clientId,
           ClientSecret: loginResponse.data.clientSecret,
         })

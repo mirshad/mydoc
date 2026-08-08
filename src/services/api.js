@@ -1,8 +1,9 @@
 import axios from 'axios'
 import { clearSession, getToken, isAuthenticated } from './auth'
 
+// Empty string = same-origin local API served by the Node app
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'https://api.thewebappdev.com',
+  baseURL: import.meta.env.VITE_API_BASE_URL ?? '',
 })
 
 api.interceptors.request.use((config) => {
